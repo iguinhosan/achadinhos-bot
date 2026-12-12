@@ -1,0 +1,90 @@
+import hashlib
+import random
+import unittest
+from datetime import datetime
+
+from bot import config, message, scoring
+from bot.main import BRT, niches_for_round
+from bot.models import Offer
+from bot.providers import aliexpress, shopee
+
+
+def offer(**kw):
+    base = dict(platform="shopee", product_id="1", title="Fone Bluetooth TWS", price=49.9,
+                original_price=99.9, commission_rate=0.1, sales=1000,
+                image_url="https://img/x.jpg", link="https://s.shopee.com.br/abc")
+    base.update(kw)
+    return Offer(**base)
+
+
+class MessageTests(unittest.TestCase):
+    def test_brl(self):
+        self.assertEqual(message.brl(1691), "1.691")
+        self.assertEqual(message.brl(2812.5), "2.812,50")
+        self.assertEqual(message.brl(49.999), "50")
+
+    def test_format_like_group_pattern(self):
+        niche = config.NICHES[0]
+        text = message.build(offer(coupon="EUREKA10"), niche, random.Random(1))
+        lines = text.split("\n")
+        self.assertIn(lines[0], niche["hooks"])
+        self.assertEqual(lines[2], f"{niche['emoji']} *Fone Bluetooth TWS*")
+        self.assertIn("🔥 ~DE 99,90~ | POR *49,90*", text)
+        self.assertIn("🎟️ CUPOM: *EUREKA10*", text)
+        self.assertTrue(lines[-1].startswith("🔗 https://"))
+
+    def test_no_discount_no_coupon(self):
+        text = message.build(offer(original_price=None), config.NICHES[0])
+        self.assertIn("🔥 POR *49,90*", text)
+        self.assertNotIn("CUPOM", text)
+
+
+class ScoringTests(unittest.TestCase):
+    def test_commission_and_sales_both_matter(self):
+        hot_low = offer(product_id="a", sales=50000, commission_rate=0.03)
+        balanced = offer(product_id="b", sales=5000, commission_rate=0.12)
+        self.assertEqual(scoring.best([hot_low, balanced], set()).product_id, "b")
+
+    def test_skips_already_posted_and_low_commission(self):
+        posted = offer(product_id="a", commission_rate=0.2)
+        low = offer(product_id="b", commission_rate=0.01)
+        ok = offer(product_id="c", commission_rate=0.05)
+        self.assertEqual(scoring.best([posted, low, ok], {"shopee:a"}).product_id, "c")
+
+
+class RotationTests(unittest.TestCase):
+    def test_round_covers_all_niches_over_the_day(self):
+        seen = set()
+        for hour in (9, 12, 18, 21):
+            picked = niches_for_round(datetime(2026, 12, 14, hour, tzinfo=BRT))
+            self.assertEqual(len(picked), config.POSTS_PER_ROUND)
+            seen |= {n["id"] for n in picked}
+        self.assertEqual(len(seen), len(config.NICHES))
+
+
+class ProviderTests(unittest.TestCase):
+    def test_shopee_signature(self):
+        h = shopee.auth_header("123", "sec", '{"q":1}', 1700000000)
+        sig = hashlib.sha256(b'1231700000000{"q":1}sec').hexdigest()
+        self.assertEqual(h, f"SHA256 Credential=123, Timestamp=1700000000, Signature={sig}")
+
+    def test_shopee_parse(self):
+        o = shopee.parse_node({"itemId": 9, "productName": "X", "priceMin": "50.00",
+                               "priceDiscountRate": 50, "commissionRate": "0.08", "sales": 321,
+                               "imageUrl": "i", "offerLink": "l"})
+        self.assertEqual((o.price, o.original_price, o.commission_rate, o.sales), (50.0, 100.0, 0.08, 321))
+
+    def test_aliexpress_sign(self):
+        s = aliexpress.sign("S", {"b": "2", "a": "1"})
+        self.assertEqual(s, hashlib.md5(b"Sa1b2S").hexdigest().upper())
+
+    def test_aliexpress_parse(self):
+        o = aliexpress.parse_product({"product_id": 7, "product_title": "Y", "target_sale_price": "30.5",
+                                      "target_original_price": "61.0", "commission_rate": "7.0%",
+                                      "lastest_volume": 99, "product_main_image_url": "i",
+                                      "promotion_link": "l"})
+        self.assertEqual((o.price, o.original_price, o.commission_rate, o.sales), (30.5, 61.0, 0.07, 99))
+
+
+if __name__ == "__main__":
+    unittest.main()

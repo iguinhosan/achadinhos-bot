@@ -1,0 +1,71 @@
+name: Ofertas Achadinhos
+
+on:
+  schedule:
+    # Horários em UTC. Brasília = UTC-3 -> 9h, 12h, 18h e 21h.
+    - cron: "0 12 * * *"
+    - cron: "0 15 * * *"
+    - cron: "0 21 * * *"
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Só testar (não enviar no WhatsApp)"
+        type: boolean
+        default: true
+      listar_grupos:
+        description: "Só listar os grupos do WhatsApp (para achar o WHATSAPP_GROUP_ID)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ofertas
+  cancel-in-progress: false
+
+jobs:
+  rodada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rodar robô
+        env:
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
+          ALIEXPRESS_APP_KEY: ${{ secrets.ALIEXPRESS_APP_KEY }}
+          ALIEXPRESS_SECRET: ${{ secrets.ALIEXPRESS_SECRET }}
+          ALIEXPRESS_TRACKING_ID: ${{ secrets.ALIEXPRESS_TRACKING_ID }}
+          ZAPI_INSTANCE_ID: ${{ secrets.ZAPI_INSTANCE_ID }}
+          ZAPI_TOKEN: ${{ secrets.ZAPI_TOKEN }}
+          ZAPI_CLIENT_TOKEN: ${{ secrets.ZAPI_CLIENT_TOKEN }}
+          WHATSAPP_GROUP_ID: ${{ secrets.WHATSAPP_GROUP_ID }}
+        run: |
+          if [ "${{ inputs.listar_grupos }}" = "true" ]; then
+            python -m bot.main --groups
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python -m bot.main --dry-run
+          else
+            python -m bot.main
+          fi
+      - name: Salvar histórico de produtos postados
+        run: |
+          git config user.name "achadinhos-bot"
+          git config user.email "achadinhos-bot@users.noreply.github.com"
+          git add state/posted.json
+          git diff --cached --quiet || (git commit -m "estado: produtos postados" && git push)
+
+  testes:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -v

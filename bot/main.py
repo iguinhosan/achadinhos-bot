@@ -1,0 +1,117 @@
+"""Uma rodada do robô: escolhe os nichos, busca, pontua e posta no grupo.
+
+Uso:
+  python -m bot.main            # posta de verdade (se o WhatsApp estiver configurado)
+  python -m bot.main --dry-run  # só mostra as mensagens, não envia
+  python -m bot.main --groups   # lista os grupos da Z-API para achar o WHATSAPP_GROUP_ID
+"""
+import argparse
+import json
+import random
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import config, message, scoring, sender
+from .providers import aliexpress, shopee
+
+STATE_FILE = Path(__file__).resolve().parent.parent / "state" / "posted.json"
+BRT = timezone(timedelta(hours=-3))
+
+PROVIDERS = [
+    # (módulo, chave de palavras-chave no config)
+    (shopee, "kw"),
+    (aliexpress, "kw_en"),
+]
+
+
+def load_state() -> dict:
+    if STATE_FILE.exists():
+        return json.loads(STATE_FILE.read_text())
+    return {"posted": []}
+
+
+def save_state(state: dict) -> None:
+    cutoff = (datetime.now(BRT) - timedelta(days=config.NO_REPEAT_DAYS)).isoformat()
+    state["posted"] = [p for p in state["posted"] if p["at"] >= cutoff]
+    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n")
+
+
+def niches_for_round(now: datetime) -> list:
+    """Rodízio: cada rodada pega os próximos N nichos da lista, continuando de onde parou."""
+    round_of_day = sum(now.hour >= h for h in (11, 15, 20))  # 9h=0, 12h=1, 18h=2, 21h=3
+    rounds_so_far = now.toordinal() * 4 + round_of_day
+    n = len(config.NICHES)
+    start = (rounds_so_far * config.POSTS_PER_ROUND) % n
+    return [config.NICHES[(start + i) % n] for i in range(min(config.POSTS_PER_ROUND, n))]
+
+
+def find_offer(niche: dict, posted_keys: set, rng):
+    offers = []
+    for provider, kw_field in PROVIDERS:
+        if not provider.is_configured():
+            continue
+        keyword = rng.choice(niche[kw_field])
+        try:
+            found = provider.search(keyword)
+            print(f"  {provider.__name__.split('.')[-1]}: '{keyword}' -> {len(found)} produtos")
+            offers += found
+        except Exception as e:  # uma plataforma fora do ar não derruba a rodada
+            print(f"  ! erro em {provider.__name__}: {e}", file=sys.stderr)
+    for o in offers:
+        o.niche = niche["id"]
+    return scoring.best(offers, posted_keys)
+
+
+def run(dry_run: bool) -> int:
+    rng = random.Random()
+    now = datetime.now(BRT)
+    if not any(p.is_configured() for p, _ in PROVIDERS):
+        print("Nenhuma plataforma configurada (faltam as chaves da Shopee ou do AliExpress).")
+        return 1
+    send = not dry_run and sender.is_configured()
+    if not dry_run and not send:
+        print("WhatsApp (Z-API) não configurado: rodando em modo de teste, sem enviar.")
+
+    state = load_state()
+    posted_keys = {p["key"] for p in state["posted"]}
+    sent = 0
+    for i, niche in enumerate(niches_for_round(now)):
+        print(f"\n== {niche['name']} ==")
+        offer = find_offer(niche, posted_keys, rng)
+        if not offer:
+            print("  nenhum produto elegível")
+            continue
+        caption = message.build(offer, niche, rng)
+        print(f"  escolhido: {offer.key} nota={offer.score} vendas={offer.sales} "
+              f"comissão={offer.commission_rate:.0%}\n")
+        print(caption)
+        if send:
+            if sent:
+                time.sleep(rng.randint(*config.DELAY_BETWEEN_POSTS))
+            sender.send_image(offer.image_url, caption)
+            state["posted"].append({"key": offer.key, "niche": niche["id"], "at": now.isoformat(),
+                                    "title": offer.title[:80], "score": offer.score})
+            posted_keys.add(offer.key)
+            sent += 1
+    if send:
+        save_state(state)
+    print(f"\nRodada concluída: {sent} mensagens enviadas.")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--groups", action="store_true")
+    args = parser.parse_args()
+    if args.groups:
+        for g in sender.list_groups():
+            print(f"{g.get('phone')}  {g.get('name')}")
+        return 0
+    return run(args.dry_run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

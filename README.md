@@ -1,0 +1,61 @@
+# Robô de ofertas · Achadinhos Eureka
+
+4 vezes por dia (9h, 12h, 18h e 21h, horário de Brasília) o robô:
+
+1. Escolhe 5 nichos em rodízio (os 9 nichos são cobertos todo dia).
+2. Busca produtos na **Shopee** e no **AliExpress** pelas APIs oficiais de afiliado.
+3. Dá uma nota a cada produto: **vendas (quão quente está) × comissão**, com bônus para desconto alto.
+4. Posta o melhor de cada nicho no grupo do WhatsApp, com foto e legenda no padrão:
+
+```
+TÁ NA MODA
+
+👗 *Legging Fitness Cintura Alta*
+
+🔥 ~DE 89,90~ | POR *49,90*
+
+🔗 https://s.shopee.com.br/xxxx
+```
+
+Roda no GitHub Actions (nuvem, grátis), não depende de nenhum computador ligado.
+Produtos já postados não se repetem por 7 dias (`state/posted.json`).
+
+## Configuração (uma vez só)
+
+Todas as chaves vão em **Settings > Secrets and variables > Actions > New repository secret**.
+Nunca coloque chaves no código nem mande no chat.
+
+### 1. Shopee
+1. Entre em [affiliate.shopee.com.br](https://affiliate.shopee.com.br) > **Open API** e solicite acesso.
+2. Copie o **App ID** e o **Secret**.
+3. Crie os secrets `SHOPEE_APP_ID` e `SHOPEE_SECRET`.
+
+### 2. AliExpress
+1. Entre em [portals.aliexpress.com](https://portals.aliexpress.com) > **Ferramentas > API** e crie um app (tipo afiliado).
+2. Copie o **App Key**, o **App Secret** e o seu **Tracking ID** (em Ferramentas > Tracking ID).
+3. Crie os secrets `ALIEXPRESS_APP_KEY`, `ALIEXPRESS_SECRET` e `ALIEXPRESS_TRACKING_ID`.
+
+### 3. WhatsApp (Z-API)
+1. Crie uma conta em [z-api.io](https://www.z-api.io), crie uma instância e conecte o WhatsApp da Ana lendo o QR Code.
+2. Copie o **ID da instância**, o **Token** da instância e o **Client-Token** (em Segurança da conta).
+3. Crie os secrets `ZAPI_INSTANCE_ID`, `ZAPI_TOKEN` e `ZAPI_CLIENT_TOKEN`.
+4. Descubra o id do grupo: **Actions > Ofertas Achadinhos > Run workflow** marcando
+   "Só listar os grupos". O log mostra cada grupo e seu id (formato `120363...-group`).
+   Crie o secret `WHATSAPP_GROUP_ID`.
+
+## Testar
+- **Actions > Ofertas Achadinhos > Run workflow** com "Só testar" marcado: mostra no log as
+  mensagens que seriam enviadas, sem enviar nada.
+- Sem os secrets da Z-API, o robô sempre roda em modo de teste.
+
+## Ajustes
+Tudo fica em [`bot/config.py`](bot/config.py): posts por rodada, intervalo entre mensagens,
+comissão mínima, faixa de preço, nichos, palavras-chave e frases de gancho.
+
+## Cuidados com o número
+A Z-API não é a API oficial do WhatsApp, então existe risco de bloqueio do número.
+Para reduzir o risco: o robô manda poucas mensagens, espera de 1,5 a 3 minutos entre elas e só posta no grupo.
+
+## Próximas fases
+- Amazon (Creators API), Mercado Livre e Magalu (sem API pública de link de afiliado).
+- Cupons automáticos.
