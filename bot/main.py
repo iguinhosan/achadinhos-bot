@@ -111,18 +111,23 @@ def run(dry_run: bool) -> int:
         if send:
             if sent:
                 time.sleep(rng.randint(*config.DELAY_BETWEEN_POSTS))
-            sender.send_image(offer.image_url, caption)
+            try:
+                sender.send_image(offer.image_url, caption)
+            except Exception as e:  # um produto com problema não derruba a rodada
+                print(f"  ! falhou o envio: {e}", file=sys.stderr)
+                continue
             state["posted"].append({"key": offer.key, "niche": niche["id"], "at": now.isoformat(),
                                     "title": offer.title[:80], "score": offer.score})
             posted_keys.add(offer.key)
             sent += 1
+            save_state(state)
     if send:
         save_state(state)
     print(f"\nRodada concluída: {sent} mensagens enviadas.")
     return 0
 
 
-def run_one_per_platform(dry_run: bool) -> int:
+def run_one_per_platform(dry_run: bool, only=None) -> int:
     """Teste: 1 produto de cada plataforma (AliExpress pela API + cada plataforma da planilha)."""
     rng = random.Random()
     now = datetime.now(BRT)
@@ -131,7 +136,8 @@ def run_one_per_platform(dry_run: bool) -> int:
     posted_keys = {p["key"] for p in state["posted"]}
     niches = {n["id"]: n for n in config.NICHES}
     picks = []
-    if aliexpress.is_configured():
+    want = lambda p: not only or p in only
+    if aliexpress.is_configured() and want("aliexpress"):
         for niche in niches_for_round(now):
             try:
                 found = aliexpress.search(rng.choice(niche["kw_en"]))
@@ -150,6 +156,8 @@ def run_one_per_platform(dry_run: bool) -> int:
         for o in planilha.load():
             by_platform.setdefault(o.platform, []).append(o)
         for platform, offers in by_platform.items():
+            if not want(platform):
+                continue
             offer = scoring.best(offers, posted_keys)
             if offer:
                 picks.append((offer, niches.get(offer.niche, config.NICHES[0])))
@@ -160,12 +168,15 @@ def run_one_per_platform(dry_run: bool) -> int:
         if send:
             if sent:
                 time.sleep(rng.randint(30, 60))
-            sender.send_image(offer.image_url, caption)
+            try:
+                sender.send_image(offer.image_url, caption)
+            except Exception as e:
+                print(f"  ! falhou o envio: {e}", file=sys.stderr)
+                continue
             state["posted"].append({"key": offer.key, "niche": niche["id"], "at": now.isoformat(),
                                     "title": offer.title[:80], "score": offer.score})
             sent += 1
-    if send:
-        save_state(state)
+            save_state(state)
     print(f"\nTeste concluído: {sent} mensagens enviadas de {len(picks)} escolhidas.")
     return 0
 
@@ -175,9 +186,11 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--groups", action="store_true")
     parser.add_argument("--one-per-platform", action="store_true")
+    parser.add_argument("--platforms", default="", help="ex.: mercadolivre,magalu")
     args = parser.parse_args()
     if args.one_per_platform:
-        return run_one_per_platform(args.dry_run)
+        only = {p.strip() for p in args.platforms.split(",") if p.strip()}
+        return run_one_per_platform(args.dry_run, only)
     if args.groups:
         for g in sender.list_groups():
             print(f"{g.get('phone')}  {g.get('name')}")

@@ -60,11 +60,35 @@ def _zapi_headers() -> dict:
     return headers
 
 
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+
+
+def download_base64(url: str) -> str:
+    """Baixa a foto aqui no robô (alguns sites bloqueiam o servidor do WhatsApp) e devolve em base64."""
+    import base64
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "image/*,*/*"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return base64.b64encode(resp.read()).decode()
+
+
 def send_image(image_url: str, caption: str) -> dict:
     group = os.environ["WHATSAPP_GROUP_ID"]
     if provider() == "uazapi":
-        body = {"number": group_jid(group), "type": "image", "file": image_url, "text": caption}
-        return request_json(_uaz("/send/media"), data=body, headers=_uaz_headers(), method="POST")
+        number = group_jid(group)
+        body = {"number": number, "type": "image", "file": image_url, "text": caption}
+        try:
+            return request_json(_uaz("/send/media"), data=body, headers=_uaz_headers(), method="POST")
+        except RuntimeError as e:
+            print(f"  ! foto por link falhou ({e}); tentando enviar a foto baixada")
+        try:
+            body["file"] = download_base64(image_url)
+            return request_json(_uaz("/send/media"), data=body, headers=_uaz_headers(), method="POST")
+        except Exception as e:
+            print(f"  ! foto baixada falhou ({e}); enviando só o texto")
+        body = {"number": number, "text": caption, "linkPreview": True}
+        return request_json(_uaz("/send/text"), data=body, headers=_uaz_headers(), method="POST")
     body = {"phone": group, "image": image_url, "caption": caption}
     return request_json(f"{_zapi_base()}/send-image", data=body, headers=_zapi_headers(), method="POST")
 

@@ -17,6 +17,10 @@ on:
         description: "Teste: 1 produto de cada plataforma"
         type: boolean
         default: false
+      plataformas:
+        description: "No teste, só estas plataformas (ex.: mercadolivre,magalu). Vazio = todas"
+        type: string
+        default: ""
       listar_grupos:
         description: "Só listar os grupos do WhatsApp (para achar o WHATSAPP_GROUP_ID)"
         type: boolean
@@ -57,15 +61,16 @@ jobs:
           if [ "${{ inputs.listar_grupos }}" = "true" ]; then
             python -m bot.main --groups
           elif [ "${{ inputs.teste_plataformas }}" = "true" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            python -m bot.main --one-per-platform --dry-run
+            python -m bot.main --one-per-platform --dry-run --platforms "${{ inputs.plataformas }}"
           elif [ "${{ inputs.teste_plataformas }}" = "true" ]; then
-            python -m bot.main --one-per-platform
+            python -m bot.main --one-per-platform --platforms "${{ inputs.plataformas }}"
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m bot.main --dry-run
           else
             python -m bot.main
           fi
       - name: Salvar histórico de produtos postados
+        if: always()
         run: |
           git config user.name "achadinhos-bot"
           git config user.email "achadinhos-bot@users.noreply.github.com"
