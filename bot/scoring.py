@@ -44,8 +44,9 @@ def rejection_reason(offer, posted_keys, niche=None) -> str:
     return ""
 
 
-def best(offers, posted_keys, niche=None):
-    candidates = [o for o in offers if eligible(o, posted_keys, niche)]
+def best(offers, posted_keys, niche=None, skip_match=frozenset()):
+    candidates = [o for o in offers
+                  if eligible(o, posted_keys, None if o.key in skip_match else niche)]
     for o in candidates:
         o.score = score(o)
     return max(candidates, key=lambda o: o.score, default=None)

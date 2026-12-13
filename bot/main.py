@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import config, message, scoring, sender
-from .providers import aliexpress, shopee
+from .providers import aliexpress, planilha, shopee
 
 STATE_FILE = Path(__file__).resolve().parent.parent / "state" / "posted.json"
 BRT = timezone(timedelta(hours=-3))
@@ -61,7 +61,16 @@ def find_offer(niche: dict, posted_keys: set, rng):
             print(f"  ! erro em {provider.__name__}: {e}", file=sys.stderr)
     for o in offers:
         o.niche = niche["id"]
-    chosen = scoring.best(offers, posted_keys, niche)
+    garimpo = []
+    if planilha.is_configured():
+        try:
+            garimpo = [o for o in planilha.for_niche(niche["id"]) if o.key not in posted_keys]
+            print(f"  planilha do garimpo: {len(garimpo)} produtos novos")
+        except Exception as e:
+            print(f"  ! erro ao ler a planilha: {e}", file=sys.stderr)
+    # Produto garimpado já foi escolhido a dedo: não passa pelo filtro de palavra do nicho.
+    chosen = scoring.best(offers + garimpo, posted_keys, niche,
+                          skip_match={o.key for o in garimpo})
     if not chosen and offers:
         reasons = {}
         for o in offers:
@@ -77,8 +86,8 @@ def find_offer(niche: dict, posted_keys: set, rng):
 def run(dry_run: bool) -> int:
     rng = random.Random()
     now = datetime.now(BRT)
-    if not any(p.is_configured() for p, _ in PROVIDERS):
-        print("Nenhuma plataforma configurada (faltam as chaves da Shopee ou do AliExpress).")
+    if not any(p.is_configured() for p, _ in PROVIDERS) and not planilha.is_configured():
+        print("Nenhuma plataforma configurada (faltam as chaves da Shopee/AliExpress ou a planilha).")
         return 1
     send = not dry_run and sender.is_configured()
     if not dry_run and not send:

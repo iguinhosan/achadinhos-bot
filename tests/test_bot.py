@@ -103,8 +103,6 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(o.commission_rate, 0.07)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class AliExpressFallbackTest(unittest.TestCase):
@@ -132,3 +130,39 @@ class AliExpressFallbackTest(unittest.TestCase):
         self.assertEqual(calls, ["hot", "std", "std"])
         self.assertEqual(first[0].commission_rate, 0.08)
         self.assertEqual(len(second), 1)
+
+
+class PlanilhaTests(unittest.TestCase):
+    CSV = (
+        "data,plataforma,nicho,titulo,preco_de,preco_por,comissao,vendas,foto,link,cupom\n"
+        '13/12/2026,shopee,casa,Porta Frios Duplo,"17,89","17,53",13,10mil+ vendas/mês,https://img/x,https://s.shopee.com.br/abc,\n'
+        '13/12/2026,mercadolivre,casa,Caixa Térmica 18L,150,"56,90",16%,+1000 vendidos,https://img/y,https://meli.la/2t5Tpjz,FRETE10\n'
+        "13/12/2026,magalu,pet,Sem link,10,9,10,5,https://img/z,,\n"
+    )
+
+    def test_parse_csv(self):
+        from bot.providers import planilha
+        offers = planilha.parse_csv(self.CSV)
+        self.assertEqual(len(offers), 2)  # linha sem link é ignorada
+        a, b = offers
+        self.assertEqual((a.price, a.original_price, a.commission_rate, a.sales), (17.53, 17.89, 0.13, 10000))
+        self.assertEqual((b.price, b.original_price, b.sales, b.coupon), (56.9, 150.0, 1000, "FRETE10"))
+        self.assertEqual(b.platform, "mercadolivre")
+
+    def test_parse_helpers(self):
+        from bot.providers import planilha
+        self.assertEqual(planilha.parse_money("R$ 1.769"), 1769.0)
+        self.assertEqual(planilha.parse_money("1.234,56"), 1234.56)
+        self.assertEqual(planilha.parse_sales("2,5mil"), 2500)
+        self.assertEqual(planilha.parse_sales("+100mil vendidos"), 100000)
+
+    def test_garimpo_skips_word_filter(self):
+        from bot.providers import planilha
+        o = planilha.parse_csv(self.CSV)[1]  # "Caixa Térmica" não tem palavra do nicho casa? passa mesmo assim
+        niche = {"match": ["palavra-que-nao-existe"]}
+        self.assertIsNone(scoring.best([o], set(), niche))
+        self.assertIs(scoring.best([o], set(), niche, skip_match={o.key}), o)
+
+
+if __name__ == "__main__":
+    unittest.main()

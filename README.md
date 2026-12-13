@@ -59,3 +59,18 @@ Para reduzir o risco: o robô manda poucas mensagens, espera de 1,5 a 3 minutos 
 ## Próximas fases
 - Amazon (Creators API), Mercado Livre e Magalu (sem API pública de link de afiliado).
 - Cupons automáticos.
+
+## Garimpo (Shopee, Mercado Livre e Magalu pela planilha)
+
+Mercado Livre e Magalu não têm API de link de afiliado, e a Open API da Shopee ainda não foi liberada.
+Por isso existe o **garimpo**: no Claude, com o Chrome aberto e logado nos portais de afiliado,
+diga **"iniciar garimpo"**. O Claude abre os portais, escolhe os produtos mais vendidos e com mais
+comissão por nicho, gera os links de afiliado e grava tudo na planilha
+[Achadinhos Eureka - Garimpo](https://docs.google.com/spreadsheets/d/1Kg1KJOMPdWLhqSEe909D67GruE_7zH0WT9hyxKAptqY/edit).
+
+O robô lê essa planilha em toda rodada (variável `GARIMPO_SHEET_ID` no workflow) e disputa os
+produtos dela junto com os da AliExpress. Produto já postado não volta por 7 dias.
+A planilha precisa continuar como "qualquer pessoa com o link pode ver".
+Você também pode colar linhas na mão, seguindo as colunas:
+`data, plataforma, nicho, titulo, preco_de, preco_por, comissao, vendas, foto, link, cupom`
+(nicho = moda, beleza, saude, casa, tech_auto, pet, infantil, geek ou gadgets).
