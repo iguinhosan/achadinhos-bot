@@ -189,3 +189,10 @@ class SenderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_planilha_cabecalho_com_porcentagem():
+    from bot.providers.planilha import parse_row
+    o = parse_row({"plataforma": "shopee", "titulo": "X", "preco_por": "10,00",
+                   "Comissão%": "13", "vendas": "1mil+", "link": "https://s.shopee.com.br/a"})
+    assert abs(o.commission_rate - 0.13) < 1e-9
