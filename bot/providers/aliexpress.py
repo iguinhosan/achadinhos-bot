@@ -45,7 +45,8 @@ def parse_product(p: dict) -> Offer:
         title=(p.get("product_title") or "").strip(),
         price=price,
         original_price=original if original and original > price else None,
-        commission_rate=_float(p.get("hot_product_commission_rate") or p.get("commission_rate")) / 100,
+        # hot_product_commission_rate vem "0.0%" quando o produto não está em campanha
+        commission_rate=max(_float(p.get("hot_product_commission_rate")), _float(p.get("commission_rate"))) / 100,
         sales=int(p.get("lastest_volume") or 0),
         image_url=p.get("product_main_image_url", ""),
         link=p.get("promotion_link", ""),

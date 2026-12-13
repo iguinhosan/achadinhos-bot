@@ -85,6 +85,11 @@ class ProviderTests(unittest.TestCase):
                                       "promotion_link": "l"})
         self.assertEqual((o.price, o.original_price, o.commission_rate, o.sales), (30.5, 61.0, 0.07, 99))
 
+    def test_aliexpress_zero_hot_commission_falls_back_to_regular(self):
+        o = aliexpress.parse_product({"product_id": 1, "target_sale_price": "10",
+                                      "hot_product_commission_rate": "0.0%", "commission_rate": "7.0%"})
+        self.assertEqual(o.commission_rate, 0.07)
+
 
 if __name__ == "__main__":
     unittest.main()
