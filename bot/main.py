@@ -122,11 +122,62 @@ def run(dry_run: bool) -> int:
     return 0
 
 
+def run_one_per_platform(dry_run: bool) -> int:
+    """Teste: 1 produto de cada plataforma (AliExpress pela API + cada plataforma da planilha)."""
+    rng = random.Random()
+    now = datetime.now(BRT)
+    send = not dry_run and sender.is_configured()
+    state = load_state()
+    posted_keys = {p["key"] for p in state["posted"]}
+    niches = {n["id"]: n for n in config.NICHES}
+    picks = []
+    if aliexpress.is_configured():
+        for niche in niches_for_round(now):
+            try:
+                found = aliexpress.search(rng.choice(niche["kw_en"]))
+            except Exception as e:
+                print(f"  ! erro no AliExpress: {e}", file=sys.stderr)
+                break
+            for o in found:
+                o.niche = niche["id"]
+            offer = scoring.best(found, posted_keys, niche)
+            if offer:
+                offer.link = aliexpress.shorten(offer)
+                picks.append((offer, niche))
+                break
+    if planilha.is_configured():
+        by_platform = {}
+        for o in planilha.load():
+            by_platform.setdefault(o.platform, []).append(o)
+        for platform, offers in by_platform.items():
+            offer = scoring.best(offers, posted_keys)
+            if offer:
+                picks.append((offer, niches.get(offer.niche, config.NICHES[0])))
+    sent = 0
+    for offer, niche in picks:
+        caption = message.build(offer, niche, rng)
+        print(f"\n== {offer.platform} ({niche['name']}) ==\n{caption}")
+        if send:
+            if sent:
+                time.sleep(rng.randint(30, 60))
+            sender.send_image(offer.image_url, caption)
+            state["posted"].append({"key": offer.key, "niche": niche["id"], "at": now.isoformat(),
+                                    "title": offer.title[:80], "score": offer.score})
+            sent += 1
+    if send:
+        save_state(state)
+    print(f"\nTeste concluído: {sent} mensagens enviadas de {len(picks)} escolhidas.")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--groups", action="store_true")
+    parser.add_argument("--one-per-platform", action="store_true")
     args = parser.parse_args()
+    if args.one_per_platform:
+        return run_one_per_platform(args.dry_run)
     if args.groups:
         for g in sender.list_groups():
             print(f"{g.get('phone')}  {g.get('name')}")

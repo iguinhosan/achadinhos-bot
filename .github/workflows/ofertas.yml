@@ -13,6 +13,10 @@ on:
         description: "Só testar (não enviar no WhatsApp)"
         type: boolean
         default: true
+      teste_plataformas:
+        description: "Teste: 1 produto de cada plataforma"
+        type: boolean
+        default: false
       listar_grupos:
         description: "Só listar os grupos do WhatsApp (para achar o WHATSAPP_GROUP_ID)"
         type: boolean
@@ -52,6 +56,10 @@ jobs:
         run: |
           if [ "${{ inputs.listar_grupos }}" = "true" ]; then
             python -m bot.main --groups
+          elif [ "${{ inputs.teste_plataformas }}" = "true" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python -m bot.main --one-per-platform --dry-run
+          elif [ "${{ inputs.teste_plataformas }}" = "true" ]; then
+            python -m bot.main --one-per-platform
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m bot.main --dry-run
           else
