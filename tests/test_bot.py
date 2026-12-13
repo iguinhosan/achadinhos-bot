@@ -88,3 +88,30 @@ class ProviderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AliExpressFallbackTest(unittest.TestCase):
+    def test_falls_back_to_standard_query_without_advanced_permission(self):
+        import os
+        from unittest import mock
+        calls = []
+
+        def fake_request(url, data=None, headers=None, method=None):
+            m = "hot" if "hotproduct" in data else "std"
+            calls.append(m)
+            if m == "hot":
+                return {"error_response": {"code": "InsufficientPermission", "msg": "no"}}
+            return {"aliexpress_affiliate_product_query_response": {"resp_result": {
+                "resp_code": 200, "result": {"products": {"product": [
+                    {"product_id": 1, "product_title": "T", "target_sale_price": "10",
+                     "commission_rate": "8%", "lastest_volume": 5,
+                     "product_main_image_url": "i", "promotion_link": "l"}]}}}}}
+
+        env = {"ALIEXPRESS_APP_KEY": "k", "ALIEXPRESS_SECRET": "s", "ALIEXPRESS_TRACKING_ID": "t"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(aliexpress, "request_json", fake_request):
+            aliexpress._hot_allowed = True
+            first = aliexpress.search("x")
+            second = aliexpress.search("y")
+        self.assertEqual(calls, ["hot", "std", "std"])
+        self.assertEqual(first[0].commission_rate, 0.08)
+        self.assertEqual(len(second), 1)

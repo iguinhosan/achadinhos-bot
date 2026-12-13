@@ -1,4 +1,8 @@
-"""AliExpress Affiliate API (aliexpress.affiliate.hotproduct.query).
+"""AliExpress Affiliate API.
+
+Usa aliexpress.affiliate.hotproduct.query (grupo "Advanced API", precisa ser solicitado)
+e, se o app ainda não tiver essa permissão, cai para aliexpress.affiliate.product.query
+(grupo padrão), ordenado pelos mais vendidos.
 
 Credenciais: portals.aliexpress.com > App Key, App Secret e Tracking ID.
 """
@@ -11,7 +15,9 @@ from ..http import request_json
 from ..models import Offer
 
 URL = "https://api-sg.aliexpress.com/sync"
-METHOD = "aliexpress.affiliate.hotproduct.query"
+HOT_METHOD = "aliexpress.affiliate.hotproduct.query"
+STANDARD_METHOD = "aliexpress.affiliate.product.query"
+_hot_allowed = True  # vira False na primeira recusa por permissão
 
 
 def sign(secret: str, params: dict) -> str:
@@ -46,10 +52,25 @@ def parse_product(p: dict) -> Offer:
     )
 
 
+class PermissionError_(RuntimeError):
+    pass
+
+
 def search(keyword: str, limit: int = 20) -> list:
+    global _hot_allowed
+    if _hot_allowed:
+        try:
+            return _query(HOT_METHOD, keyword, limit)
+        except PermissionError_:
+            _hot_allowed = False
+            print("  (AliExpress: sem permissão de hot products, usando a busca padrão)")
+    return _query(STANDARD_METHOD, keyword, limit)
+
+
+def _query(method: str, keyword: str, limit: int) -> list:
     params = {
         "app_key": os.environ["ALIEXPRESS_APP_KEY"],
-        "method": METHOD,
+        "method": method,
         "sign_method": "md5",
         "format": "json",
         "v": "2.0",
@@ -71,8 +92,12 @@ def search(keyword: str, limit: int = 20) -> list:
         method="POST",
     )
     if "error_response" in data:
-        raise RuntimeError(f"AliExpress: {data['error_response']}")
-    result = data["aliexpress_affiliate_hotproduct_query_response"]["resp_result"]
+        err = data["error_response"]
+        if err.get("code") == "InsufficientPermission":
+            raise PermissionError_(err.get("msg"))
+        raise RuntimeError(f"AliExpress: {err}")
+    response_key = method.replace(".", "_") + "_response"
+    result = data[response_key]["resp_result"]
     if str(result.get("resp_code")) != "200":
         raise RuntimeError(f"AliExpress: {result.get('resp_msg')}")
     products = (result.get("result") or {}).get("products", {}).get("product", [])
