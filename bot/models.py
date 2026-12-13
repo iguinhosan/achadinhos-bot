@@ -15,6 +15,7 @@ class Offer:
     link: str  # link de afiliado
     coupon: Optional[str] = None
     niche: str = ""
+    source_url: str = ""  # link normal do produto (para gerar link curto)
     score: float = field(default=0.0, compare=False)
 
     @property

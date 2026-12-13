@@ -50,6 +50,7 @@ def parse_product(p: dict) -> Offer:
         sales=int(p.get("lastest_volume") or 0),
         image_url=p.get("product_main_image_url", ""),
         link=p.get("promotion_link", ""),
+        source_url=p.get("product_detail_url", ""),
     )
 
 
@@ -68,7 +69,7 @@ def search(keyword: str, limit: int = 20) -> list:
     return _query(STANDARD_METHOD, keyword, limit)
 
 
-def _query(method: str, keyword: str, limit: int) -> list:
+def _call(method: str, extra: dict) -> dict:
     params = {
         "app_key": os.environ["ALIEXPRESS_APP_KEY"],
         "method": method,
@@ -76,6 +77,37 @@ def _query(method: str, keyword: str, limit: int) -> list:
         "format": "json",
         "v": "2.0",
         "timestamp": str(int(time.time() * 1000)),
+        **extra,
+    }
+    params["sign"] = sign(os.environ["ALIEXPRESS_SECRET"], params)
+    return request_json(
+        URL,
+        data=urllib.parse.urlencode(params),
+        headers={"Content-Type": "application/x-www-form-urlencoded;charset=utf-8"},
+        method="POST",
+    )
+
+
+def shorten(offer) -> str:
+    """Troca o link de afiliado gigante por um link curto (s.click.aliexpress.com/e/...)."""
+    if not offer.source_url:
+        return offer.link
+    try:
+        data = _call("aliexpress.affiliate.link.generate", {
+            "promotion_link_type": "0",
+            "source_values": offer.source_url,
+            "tracking_id": os.environ["ALIEXPRESS_TRACKING_ID"],
+        })
+        links = (data["aliexpress_affiliate_link_generate_response"]["resp_result"]["result"]
+                 ["promotion_links"]["promotion_link"])
+        return links[0].get("promotion_link") or offer.link
+    except Exception as e:
+        print(f"  (link curto falhou, usando o link longo: {e})")
+        return offer.link
+
+
+def _query(method: str, keyword: str, limit: int) -> list:
+    data = _call(method, {
         "keywords": keyword,
         "page_no": "1",
         "page_size": str(limit),
@@ -84,14 +116,7 @@ def _query(method: str, keyword: str, limit: int) -> list:
         "target_language": "PT",
         "ship_to_country": "BR",
         "tracking_id": os.environ["ALIEXPRESS_TRACKING_ID"],
-    }
-    params["sign"] = sign(os.environ["ALIEXPRESS_SECRET"], params)
-    data = request_json(
-        URL,
-        data=urllib.parse.urlencode(params),
-        headers={"Content-Type": "application/x-www-form-urlencoded;charset=utf-8"},
-        method="POST",
-    )
+    })
     if "error_response" in data:
         err = data["error_response"]
         if err.get("code") == "InsufficientPermission":

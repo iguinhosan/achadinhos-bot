@@ -93,6 +93,8 @@ def run(dry_run: bool) -> int:
         if not offer:
             print("  nenhum produto elegível")
             continue
+        if offer.platform == "aliexpress":
+            offer.link = aliexpress.shorten(offer)
         caption = message.build(offer, niche, rng)
         print(f"  escolhido: {offer.key} nota={offer.score} vendas={offer.sales} "
               f"comissão={offer.commission_rate:.0%}\n")
