@@ -19,6 +19,8 @@ MAX_PRICE = 3000
 
 # Cada nicho: nome, emoji, frases de gancho e palavras-chave de busca.
 # "kw" = busca em português (Shopee). "kw_en" = busca em inglês (AliExpress).
+# "match" = o título do produto precisa ter pelo menos uma dessas palavras (sem acento),
+# para evitar produto fora do nicho (ex.: broche aparecendo em "acessórios de bebê").
 NICHES = [
     {
         "id": "moda",
@@ -29,6 +31,7 @@ NICHES = [
                "camiseta básica", "tênis casual", "tênis esportivo"],
         "kw_en": ["fitness leggings women", "plus size dress", "basic t-shirt men",
                   "casual sneakers"],
+        "match": ['legging', 'conjunto', 'vestido', 'camiseta', 'camisa', 'blusa', 'calca', 'short', 'tenis', 'sapato', 'sandalia', 'plus size', 'moda', 'saia', 'jaqueta', 'top', 'roupa'],
     },
     {
         "id": "beleza",
@@ -38,6 +41,7 @@ NICHES = [
         "kw": ["sérum facial", "kit skincare", "máscara capilar", "protetor solar facial",
                "kit maquiagem", "cosmético vegano"],
         "kw_en": ["face serum", "skincare set", "makeup kit", "hair mask"],
+        "match": ['serum', 'skincare', 'facial', 'maquiagem', 'batom', 'base', 'capilar', 'cabelo', 'shampoo', 'creme', 'protetor', 'pele', 'rosto', 'cilios', 'unha', 'perfume', 'hidratante'],
     },
     {
         "id": "saude",
@@ -47,6 +51,7 @@ NICHES = [
         "kw": ["creatina", "whey protein", "colágeno", "multivitamínico",
                "chá funcional", "elástico exercício"],
         "kw_en": ["resistance bands", "yoga mat", "massage gun"],
+        "match": ['creatina', 'whey', 'colageno', 'vitamina', 'suplemento', 'cha', 'elastico', 'yoga', 'academia', 'exercicio', 'massag', 'fitness', 'treino', 'halter', 'garrafa'],
     },
     {
         "id": "casa",
@@ -56,6 +61,7 @@ NICHES = [
         "kw": ["organizador", "utensílios cozinha", "jogo de panelas", "jogo de cama",
                "toalha de banho", "decoração minimalista"],
         "kw_en": ["kitchen organizer", "storage box", "kitchen gadgets", "led strip room"],
+        "match": ['organizador', 'cozinha', 'panela', 'cama', 'toalha', 'decora', 'banheiro', 'armazen', 'prateleira', 'utensil', 'faca', 'pote', 'luminaria', 'lencol', 'tapete', 'cortina'],
     },
     {
         "id": "tech_auto",
@@ -65,6 +71,7 @@ NICHES = [
         "kw": ["carregador turbo", "fone bluetooth", "smartwatch", "ring light",
                "suporte celular carro", "acessórios moto"],
         "kw_en": ["fast charger", "car phone holder", "car vacuum cleaner", "ring light"],
+        "match": ['carregador', 'fone', 'smartwatch', 'relogio', 'ring light', 'carro', 'moto', 'automotiv', 'veicul', 'cabo', 'suporte', 'bluetooth', 'usb'],
     },
     {
         "id": "pet",
@@ -74,6 +81,7 @@ NICHES = [
         "kw": ["brinquedo cachorro", "brinquedo gato", "comedouro automático",
                "coleira peitoral", "tapete higiênico"],
         "kw_en": ["dog toy", "cat toy", "automatic pet feeder", "pet grooming brush"],
+        "match": ['cachorro', 'gato', 'pet', 'caes', 'coleira', 'comedouro', 'bebedouro', 'racao', 'arranhador', 'animal de estimacao'],
     },
     {
         "id": "infantil",
@@ -83,6 +91,7 @@ NICHES = [
         "kw": ["brinquedo educativo", "roupa infantil", "acessórios bebê",
                "mordedor bebê", "montessori"],
         "kw_en": ["montessori toys", "baby accessories", "educational toys kids"],
+        "match": ['bebe', 'infantil', 'crianca', 'montessori', 'educativ', 'brinquedo', 'maternidade', 'mordedor', 'fralda', 'menino', 'menina'],
     },
     {
         "id": "geek",
@@ -91,6 +100,7 @@ NICHES = [
         "hooks": ["MODO GEEK ON", "PRA QUEM É FÃ", "ACHADO NERD"],
         "kw": ["action figure", "funko", "caneca geek", "luminária geek", "camiseta anime"],
         "kw_en": ["anime figure", "gamer desk accessories", "geek lamp"],
+        "match": ['anime', 'figure', 'figura', 'funko', 'geek', 'gamer', 'marvel', 'star wars', 'one piece', 'naruto', 'pokemon', 'dragon ball', 'colecion', 'nerd', 'pixel'],
     },
     {
         "id": "gadgets",
@@ -100,5 +110,6 @@ NICHES = [
         "kw": ["gadget", "mini projetor", "caixa de som bluetooth", "lâmpada inteligente",
                "power bank", "teclado mecânico"],
         "kw_en": ["mini projector", "bluetooth speaker", "smart bulb", "power bank"],
+        "match": ['projetor', 'caixa de som', 'bluetooth', 'inteligente', 'smart', 'power bank', 'teclado', 'mouse', 'fone', 'led', 'gadget', 'usb', 'camera', 'drone', 'mini'],
     },
 ]

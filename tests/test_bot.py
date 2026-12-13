@@ -52,6 +52,18 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(scoring.best([posted, low, ok], {"shopee:a"}).product_id, "c")
 
 
+class NicheMatchTests(unittest.TestCase):
+    def test_off_niche_product_is_skipped(self):
+        niche = next(n for n in config.NICHES if n["id"] == "infantil")
+        brooch = offer(product_id="a", title="Broche de cristal para mulheres", sales=9000)
+        toy = offer(product_id="b", title="Brinquedo Montessori de madeira para bebê", sales=100)
+        self.assertEqual(scoring.best([brooch, toy], set(), niche).product_id, "b")
+
+    def test_every_niche_has_match_words(self):
+        for n in config.NICHES:
+            self.assertTrue(n.get("match"), n["id"])
+
+
 class RotationTests(unittest.TestCase):
     def test_round_covers_all_niches_over_the_day(self):
         seen = set()

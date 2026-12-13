@@ -58,7 +58,7 @@ class PermissionError_(RuntimeError):
     pass
 
 
-def search(keyword: str, limit: int = 20) -> list:
+def search(keyword: str, limit: int = 40) -> list:
     global _hot_allowed
     if _hot_allowed:
         try:

@@ -1,5 +1,6 @@
 """Nota de cada produto: o quão "quente" ele está × a comissão que paga."""
 import math
+import unicodedata
 
 from . import config
 
@@ -12,18 +13,24 @@ def score(offer) -> float:
     return round(hot * offer.commission_rate * discount_bonus * 100, 4)
 
 
-def eligible(offer, posted_keys) -> bool:
-    return (
-        offer.key not in posted_keys
-        and offer.title
-        and offer.link
-        and offer.image_url
-        and offer.commission_rate >= config.MIN_COMMISSION
-        and config.MIN_PRICE <= offer.price <= config.MAX_PRICE
-    )
+def eligible(offer, posted_keys, niche=None) -> bool:
+    return rejection_reason(offer, posted_keys, niche) == ""
 
 
-def rejection_reason(offer, posted_keys) -> str:
+def normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text.lower())
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+
+def matches_niche(offer, niche) -> bool:
+    words = (niche or {}).get("match")
+    if not words:
+        return True
+    title = normalize(offer.title)
+    return any(w in title for w in words)
+
+
+def rejection_reason(offer, posted_keys, niche=None) -> str:
     if offer.key in posted_keys:
         return "já postado"
     if not (offer.title and offer.link and offer.image_url):
@@ -32,11 +39,13 @@ def rejection_reason(offer, posted_keys) -> str:
         return "comissão baixa"
     if not config.MIN_PRICE <= offer.price <= config.MAX_PRICE:
         return "preço fora da faixa"
+    if not matches_niche(offer, niche):
+        return "fora do nicho"
     return ""
 
 
-def best(offers, posted_keys):
-    candidates = [o for o in offers if eligible(o, posted_keys)]
+def best(offers, posted_keys, niche=None):
+    candidates = [o for o in offers if eligible(o, posted_keys, niche)]
     for o in candidates:
         o.score = score(o)
     return max(candidates, key=lambda o: o.score, default=None)
