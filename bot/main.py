@@ -192,7 +192,15 @@ def main():
     parser.add_argument("--groups", action="store_true")
     parser.add_argument("--one-per-platform", action="store_true")
     parser.add_argument("--platforms", default="", help="ex.: mercadolivre,magalu")
+    parser.add_argument("--testar-foto", default="", help="só testa se o robô consegue baixar esta foto")
     args = parser.parse_args()
+    if args.testar_foto:
+        for url in args.testar_foto.split():
+            try:
+                print(f"OK {len(sender.download_base64(url))} bytes: {url}")
+            except Exception as e:
+                print(f"FALHOU ({e}): {url}")
+        return 0
     if args.one_per_platform:
         only = {p.strip() for p in args.platforms.split(",") if p.strip()}
         return run_one_per_platform(args.dry_run, only)

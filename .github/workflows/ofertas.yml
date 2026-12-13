@@ -21,6 +21,10 @@ on:
         description: "No teste, só estas plataformas (ex.: mercadolivre,magalu). Vazio = todas"
         type: string
         default: ""
+      testar_foto:
+        description: "Só testar o download destas fotos (URLs separadas por espaço)"
+        type: string
+        default: ""
       listar_grupos:
         description: "Só listar os grupos do WhatsApp (para achar o WHATSAPP_GROUP_ID)"
         type: boolean
@@ -58,7 +62,9 @@ jobs:
           # Planilha do garimpo (Google Sheets, "qualquer pessoa com o link pode ver")
           GARIMPO_SHEET_ID: 1Kg1KJOMPdWLhqSEe909D67GruE_7zH0WT9hyxKAptqY
         run: |
-          if [ "${{ inputs.listar_grupos }}" = "true" ]; then
+          if [ -n "${{ inputs.testar_foto }}" ]; then
+            python -m bot.main --testar-foto "${{ inputs.testar_foto }}"
+          elif [ "${{ inputs.listar_grupos }}" = "true" ]; then
             python -m bot.main --groups
           elif [ "${{ inputs.teste_plataformas }}" = "true" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m bot.main --one-per-platform --dry-run --platforms "${{ inputs.plataformas }}"
