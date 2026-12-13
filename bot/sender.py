@@ -33,12 +33,12 @@ def is_configured() -> bool:
 
 # ---------- uazapi ----------
 def _uaz(path: str) -> str:
-    return os.environ["UAZAPI_URL"].rstrip("/") + path
+    return os.environ["UAZAPI_URL"].strip().rstrip("/") + path
 
 
 def _uaz_headers() -> dict:
     return {"Content-Type": "application/json", "Accept": "application/json",
-            "token": os.environ["UAZAPI_TOKEN"]}
+            "token": os.environ["UAZAPI_TOKEN"].strip()}
 
 
 def group_jid(raw: str) -> str:
