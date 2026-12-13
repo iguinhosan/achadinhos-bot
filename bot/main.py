@@ -3,7 +3,7 @@
 Uso:
   python -m bot.main            # posta de verdade (se o WhatsApp estiver configurado)
   python -m bot.main --dry-run  # só mostra as mensagens, não envia
-  python -m bot.main --groups   # lista os grupos da Z-API para achar o WHATSAPP_GROUP_ID
+  python -m bot.main --groups   # lista os grupos do WhatsApp (uazapi ou Z-API) para achar o WHATSAPP_GROUP_ID
 """
 import argparse
 import json
@@ -91,7 +91,7 @@ def run(dry_run: bool) -> int:
         return 1
     send = not dry_run and sender.is_configured()
     if not dry_run and not send:
-        print("WhatsApp (Z-API) não configurado: rodando em modo de teste, sem enviar.")
+        print("WhatsApp (uazapi/Z-API) não configurado: rodando em modo de teste, sem enviar.")
 
     state = load_state()
     posted_keys = {p["key"] for p in state["posted"]}

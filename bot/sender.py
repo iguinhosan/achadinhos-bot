@@ -1,24 +1,59 @@
-"""Envio para o grupo de WhatsApp via Z-API (https://developer.z-api.io).
+"""Envio para o grupo de WhatsApp. Usa a uazapi (já conectada ao WhatsApp da Ana) ou a Z-API.
 
-Secrets: ZAPI_INSTANCE_ID, ZAPI_TOKEN, ZAPI_CLIENT_TOKEN (token de segurança da conta)
-e WHATSAPP_GROUP_ID (id do grupo, ex.: 120363000000000000-group).
+uazapi (preferida) — secrets:
+  UAZAPI_URL    endereço do servidor da instância, ex.: https://suaempresa.uazapi.com
+  UAZAPI_TOKEN  token da instância da Ana
+Z-API (alternativa) — secrets: ZAPI_INSTANCE_ID, ZAPI_TOKEN, ZAPI_CLIENT_TOKEN
+
+Nos dois casos: WHATSAPP_GROUP_ID = id do grupo
+  (uazapi: termina em @g.us, ex.: 120363000000000000@g.us; Z-API: 120363000000000000-group)
 """
 import os
 
 from .http import request_json
 
-BASE = "https://api.z-api.io/instances/{instance}/token/{token}"
+ZAPI_BASE = "https://api.z-api.io/instances/{instance}/token/{token}"
+
+
+def provider() -> str:
+    if os.getenv("UAZAPI_URL") and os.getenv("UAZAPI_TOKEN"):
+        return "uazapi"
+    if os.getenv("ZAPI_INSTANCE_ID") and os.getenv("ZAPI_TOKEN"):
+        return "zapi"
+    return ""
+
+
+def can_list_groups() -> bool:
+    return bool(provider())
 
 
 def is_configured() -> bool:
-    return all(os.getenv(k) for k in ("ZAPI_INSTANCE_ID", "ZAPI_TOKEN", "WHATSAPP_GROUP_ID"))
+    return bool(provider() and os.getenv("WHATSAPP_GROUP_ID"))
 
 
-def _base() -> str:
-    return BASE.format(instance=os.environ["ZAPI_INSTANCE_ID"], token=os.environ["ZAPI_TOKEN"])
+# ---------- uazapi ----------
+def _uaz(path: str) -> str:
+    return os.environ["UAZAPI_URL"].rstrip("/") + path
 
 
-def _headers() -> dict:
+def _uaz_headers() -> dict:
+    return {"Content-Type": "application/json", "Accept": "application/json",
+            "token": os.environ["UAZAPI_TOKEN"]}
+
+
+def group_jid(raw: str) -> str:
+    raw = raw.strip()
+    if raw.endswith("-group"):
+        raw = raw[: -len("-group")]
+    return raw if "@" in raw else raw + "@g.us"
+
+
+# ---------- Z-API ----------
+def _zapi_base() -> str:
+    return ZAPI_BASE.format(instance=os.environ["ZAPI_INSTANCE_ID"], token=os.environ["ZAPI_TOKEN"])
+
+
+def _zapi_headers() -> dict:
     headers = {"Content-Type": "application/json"}
     if os.getenv("ZAPI_CLIENT_TOKEN"):
         headers["Client-Token"] = os.environ["ZAPI_CLIENT_TOKEN"]
@@ -26,11 +61,25 @@ def _headers() -> dict:
 
 
 def send_image(image_url: str, caption: str) -> dict:
-    body = {"phone": os.environ["WHATSAPP_GROUP_ID"], "image": image_url, "caption": caption}
-    return request_json(f"{_base()}/send-image", data=body, headers=_headers(), method="POST")
+    group = os.environ["WHATSAPP_GROUP_ID"]
+    if provider() == "uazapi":
+        body = {"number": group_jid(group), "type": "image", "file": image_url, "text": caption}
+        return request_json(_uaz("/send/media"), data=body, headers=_uaz_headers(), method="POST")
+    body = {"phone": group, "image": image_url, "caption": caption}
+    return request_json(f"{_zapi_base()}/send-image", data=body, headers=_zapi_headers(), method="POST")
 
 
 def list_groups() -> list:
-    """Lista os grupos da conta conectada, para descobrir o WHATSAPP_GROUP_ID."""
-    chats = request_json(f"{_base()}/chats?page=1&pageSize=200", headers=_headers(), method="GET")
+    """Lista os grupos do WhatsApp conectado como [{'phone': id, 'name': nome}]."""
+    if provider() == "uazapi":
+        data = request_json(_uaz("/group/list?force=true&noparticipants=true"),
+                            headers=_uaz_headers(), method="GET")
+        groups = data.get("groups", data) if isinstance(data, dict) else data
+        out = []
+        for g in groups or []:
+            jid = g.get("JID") or g.get("jid") or g.get("id") or ""
+            name = g.get("Name") or g.get("name") or g.get("subject") or ""
+            out.append({"phone": jid, "name": name})
+        return out
+    chats = request_json(f"{_zapi_base()}/chats?page=1&pageSize=200", headers=_zapi_headers(), method="GET")
     return [c for c in chats if c.get("isGroup")]

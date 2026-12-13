@@ -164,5 +164,28 @@ class PlanilhaTests(unittest.TestCase):
         self.assertIs(scoring.best([o], set(), niche, skip_match={o.key}), o)
 
 
+class SenderTests(unittest.TestCase):
+    def test_uazapi_send_and_list(self):
+        import os
+        from unittest import mock
+        from bot import sender
+        env = {"UAZAPI_URL": "https://x.uazapi.com/", "UAZAPI_TOKEN": "t", "WHATSAPP_GROUP_ID": "120363-group"}
+        calls = []
+
+        def fake(url, data=None, headers=None, method=None):
+            calls.append((url, data, headers, method))
+            return {"groups": [{"JID": "120363@g.us", "Name": "Achadinhos Eureka"}]}
+
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(sender, "request_json", fake):
+            self.assertTrue(sender.is_configured())
+            sender.send_image("https://img", "oi")
+            groups = sender.list_groups()
+        url, body, headers, method = calls[0]
+        self.assertEqual(url, "https://x.uazapi.com/send/media")
+        self.assertEqual(body, {"number": "120363@g.us", "type": "image", "file": "https://img", "text": "oi"})
+        self.assertEqual(headers["token"], "t")
+        self.assertEqual(groups, [{"phone": "120363@g.us", "name": "Achadinhos Eureka"}])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -74,3 +74,14 @@ A planilha precisa continuar como "qualquer pessoa com o link pode ver".
 Você também pode colar linhas na mão, seguindo as colunas:
 `data, plataforma, nicho, titulo, preco_de, preco_por, comissao, vendas, foto, link, cupom`
 (nicho = moda, beleza, saude, casa, tech_auto, pet, infantil, geek ou gadgets).
+
+## WhatsApp pela uazapi (WhatsApp da Ana)
+
+Se a Ana já está conectada na uazapi, não precisa da Z-API. Crie estes secrets no repositório
+(Settings → Secrets and variables → Actions):
+
+- `UAZAPI_URL`: endereço do servidor da instância (ex.: `https://suaempresa.uazapi.com`)
+- `UAZAPI_TOKEN`: token da instância da Ana
+
+Depois rode o workflow com "Só listar os grupos", copie o id do grupo (termina em `@g.us`)
+e salve no secret `WHATSAPP_GROUP_ID`.
