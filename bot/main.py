@@ -165,6 +165,11 @@ def run_one_per_platform(dry_run: bool, only=None) -> int:
     for offer, niche in picks:
         caption = message.build(offer, niche, rng)
         print(f"\n== {offer.platform} ({niche['name']}) ==\n{caption}")
+        if dry_run:
+            try:
+                print(f"  foto: baixou {len(sender.download_base64(offer.image_url))} bytes (base64)")
+            except Exception as e:
+                print(f"  foto: falhou o download ({e})")
         if send:
             if sent:
                 time.sleep(rng.randint(30, 60))

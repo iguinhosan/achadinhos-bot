@@ -68,7 +68,13 @@ def download_base64(url: str) -> str:
     """Baixa a foto aqui no robô (alguns sites bloqueiam o servidor do WhatsApp) e devolve em base64."""
     import base64
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "image/*,*/*"})
+    headers = {"User-Agent": UA, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8",
+               "Accept-Language": "pt-BR,pt;q=0.9"}
+    if "mlstatic.com" in url:
+        headers["Referer"] = "https://www.mercadolivre.com.br/"
+    elif "mlcdn.com.br" in url:
+        headers["Referer"] = "https://www.magazineluiza.com.br/"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return base64.b64encode(resp.read()).decode()
 
