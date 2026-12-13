@@ -101,4 +101,6 @@ def _query(method: str, keyword: str, limit: int) -> list:
     if str(result.get("resp_code")) != "200":
         raise RuntimeError(f"AliExpress: {result.get('resp_msg')}")
     products = (result.get("result") or {}).get("products", {}).get("product", [])
+    if products and os.getenv("DEBUG_RAW"):
+        print("  raw:", {k: v for k, v in products[0].items() if "url" not in k and "link" not in k})
     return [parse_product(p) for p in products if p.get("promotion_link")]

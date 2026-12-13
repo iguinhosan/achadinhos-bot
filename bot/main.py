@@ -61,7 +61,17 @@ def find_offer(niche: dict, posted_keys: set, rng):
             print(f"  ! erro em {provider.__name__}: {e}", file=sys.stderr)
     for o in offers:
         o.niche = niche["id"]
-    return scoring.best(offers, posted_keys)
+    chosen = scoring.best(offers, posted_keys)
+    if not chosen and offers:
+        reasons = {}
+        for o in offers:
+            r = scoring.rejection_reason(o, posted_keys)
+            reasons[r] = reasons.get(r, 0) + 1
+        sample = offers[0]
+        print(f"  motivos: {reasons}")
+        print(f"  exemplo: preço={sample.price} comissão={sample.commission_rate} "
+              f"vendas={sample.sales} img={'ok' if sample.image_url else 'vazio'}")
+    return chosen
 
 
 def run(dry_run: bool) -> int:

@@ -23,6 +23,18 @@ def eligible(offer, posted_keys) -> bool:
     )
 
 
+def rejection_reason(offer, posted_keys) -> str:
+    if offer.key in posted_keys:
+        return "já postado"
+    if not (offer.title and offer.link and offer.image_url):
+        return "sem título/link/imagem"
+    if offer.commission_rate < config.MIN_COMMISSION:
+        return "comissão baixa"
+    if not config.MIN_PRICE <= offer.price <= config.MAX_PRICE:
+        return "preço fora da faixa"
+    return ""
+
+
 def best(offers, posted_keys):
     candidates = [o for o in offers if eligible(o, posted_keys)]
     for o in candidates:
