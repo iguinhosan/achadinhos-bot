@@ -44,18 +44,29 @@ def niches_for_round(now: datetime) -> list:
     by_id = {n["id"]: n for n in config.NICHES}
     plan = config.HOURLY_PLAN.get(now.hour, config.DEFAULT_ROUND)
     fixed_ids = {i for slots in config.HOURLY_PLAN.values() for i in slots if i != "*"}
-    others = [n for n in config.NICHES if n["id"] not in fixed_ids]
+    alt = set(getattr(config, "ROTATION_EVERY_OTHER_DAY", []))
+    base = [n for n in config.NICHES if n["id"] not in fixed_ids and n["id"] not in alt]
+    k = now.toordinal() % len(base) if base else 0
+    others = base[k:] + base[:k]
+    if now.toordinal() % 2 == 0:  # dia par: nichos de dia alternado abrem o rodízio
+        others = [n for n in config.NICHES if n["id"] in alt] + others
     # quantos "*" já passaram hoje antes desta hora
     used = sum(slots.count("*") for h, slots in config.HOURLY_PLAN.items() if h < now.hour)
     out = []
     for slot in plan:
         if slot == "*":
             if others:
-                out.append(others[(now.toordinal() + used) % len(others)])
+                out.append(others[used % len(others)])
                 used += 1
         elif slot in by_id:
             out.append(by_id[slot])
     return out
+
+
+def is_blocked(offer) -> bool:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", (offer.title or "").lower()).encode("ascii", "ignore").decode()
+    return any(w in t for w in getattr(config, "BLOCKED_WORDS", []))
 
 
 def find_offer(niche: dict, posted_keys: set, rng):
@@ -81,6 +92,8 @@ def find_offer(niche: dict, posted_keys: set, rng):
             print(f"  planilha do garimpo: {len(garimpo)} produtos novos")
         except Exception as e:
             print(f"  ! erro ao ler a planilha: {e}", file=sys.stderr)
+    offers = [o for o in offers if not is_blocked(o)]
+    garimpo = [o for o in garimpo if not is_blocked(o)]
     # Produto garimpado já foi escolhido a dedo: não passa pelo filtro de palavra do nicho.
     chosen = scoring.best(offers + garimpo, posted_keys, niche,
                           skip_match={o.key for o in garimpo})

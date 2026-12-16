@@ -69,15 +69,25 @@ class RotationTests(unittest.TestCase):
         return {h: [n["id"] for n in niches_for_round(datetime(2026, 12, d, h, tzinfo=BRT))]
                 for h in range(24)}
 
-    def test_every_niche_appears_every_day(self):
+    def test_every_niche_appears_within_two_days(self):
         for d in (14, 15, 16):
-            seen = {i for ids in self.day(d).values() for i in ids}
+            seen = {i for dd in (d, d + 1) for ids in self.day(dd).values() for i in ids}
             self.assertEqual(seen, {n["id"] for n in config.NICHES})
+
+    def test_moda_every_other_day(self):
+        days = [any("moda" in l for l in self.day(d).values()) for d in range(10, 20)]
+        self.assertEqual(sum(days), 5)
+
+    def test_blocked_words(self):
+        from bot.main import is_blocked
+        from types import SimpleNamespace as N
+        self.assertTrue(is_blocked(N(title="Fantasia de Halloween rainha de copas")))
+        self.assertFalse(is_blocked(N(title="Pote hermético de vidro")))
 
     def test_daily_mix_focuses_on_casa(self):
         ids = [i for h, l in self.day().items() if h in config.HOURLY_PLAN for i in l]
         self.assertEqual(len(ids), 19)
-        self.assertEqual(ids.count("casa"), 8)
+        self.assertEqual(ids.count("casa"), 9)
         self.assertEqual(ids.count("beleza"), 4)
 
     def test_lunch_round_has_casa_and_beleza(self):
