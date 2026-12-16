@@ -21,6 +21,11 @@ HOURLY_PLAN = {
     21: ["casa", "*"],
     22: ["*"],
 }
+# Buscar também pela API do AliExpress? A busca por palavra traz muito produto aleatório
+# (fantasia de Halloween, acessório de Tesla...). Desligado: o robô posta só os produtos
+# garimpados na planilha, que foram escolhidos a dedo.
+USE_ALIEXPRESS_SEARCH = False
+
 # Rodada fora desses horários (teste manual): usa isto.
 DEFAULT_ROUND = ["casa"]
 
