@@ -39,18 +39,23 @@ def save_state(state: dict) -> None:
 
 
 def niches_for_round(now: datetime) -> list:
-    """Nichos fixos da rodada (FIXED_NICHES_PER_ROUND) + rodízio dos demais, continuando de onde parou."""
+    """Nichos da rodada desta hora (config.HOURLY_PLAN). Cada "*" pega o próximo nicho
+    do rodízio dos que não têm horário fixo, continuando de onde parou no dia."""
     by_id = {n["id"]: n for n in config.NICHES}
-    fixed = [by_id[i] for i in getattr(config, "FIXED_NICHES_PER_ROUND", []) if i in by_id]
-    fixed = fixed[:config.POSTS_PER_ROUND]
-    others = [n for n in config.NICHES if n["id"] not in {f["id"] for f in fixed}]
-    slots = min(config.POSTS_PER_ROUND - len(fixed), len(others))
-    if slots <= 0:
-        return fixed
-    round_of_day = sum(now.hour >= h for h in (11, 15, 20))  # 9h=0, 12h=1, 18h=2, 21h=3
-    rounds_so_far = now.toordinal() * 4 + round_of_day
-    start = (rounds_so_far * slots) % len(others)
-    return fixed + [others[(start + i) % len(others)] for i in range(slots)]
+    plan = config.HOURLY_PLAN.get(now.hour, config.DEFAULT_ROUND)
+    fixed_ids = {i for slots in config.HOURLY_PLAN.values() for i in slots if i != "*"}
+    others = [n for n in config.NICHES if n["id"] not in fixed_ids]
+    # quantos "*" já passaram hoje antes desta hora
+    used = sum(slots.count("*") for h, slots in config.HOURLY_PLAN.items() if h < now.hour)
+    out = []
+    for slot in plan:
+        if slot == "*":
+            if others:
+                out.append(others[(now.toordinal() + used) % len(others)])
+                used += 1
+        elif slot in by_id:
+            out.append(by_id[slot])
+    return out
 
 
 def find_offer(niche: dict, posted_keys: set, rng):

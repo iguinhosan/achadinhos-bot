@@ -2,11 +2,10 @@ name: Ofertas Achadinhos
 
 on:
   schedule:
-    # Horários em UTC. Brasília = UTC-3 -> 9h, 12h, 18h e 21h.
-    - cron: "0 12 * * *"
-    - cron: "0 15 * * *"
-    - cron: "0 21 * * *"
-    - cron: "0 0 * * *"
+    # De hora em hora, das 8h às 22h de Brasília (UTC-3 -> 11h às 23h e 0h-1h UTC).
+    # Minuto 5 para fugir do pico do GitHub na hora cheia.
+    - cron: "5 11-23 * * *"
+    - cron: "5 0,1 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

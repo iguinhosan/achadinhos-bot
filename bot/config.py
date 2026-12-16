@@ -1,7 +1,28 @@
 """Configuração editável do robô: nichos, palavras-chave, ganchos e volume."""
 
-# Quantos produtos postar em cada rodada (4 rodadas por dia).
-POSTS_PER_ROUND = 5
+# Uma rodada por hora, das 8h às 22h (horário de Brasília). Cada hora lista os nichos
+# que saem nela; "*" = próximo nicho do rodízio dos demais (moda, saúde, tech, pet...).
+# Público do grupo é majoritariamente feminino (dez/2026): foco em casa, depois beleza.
+# Total: 19 posts/dia (8 casa, 4 beleza, 7 rodízio). Picos com 2 posts: 12h, 18h, 20h, 21h.
+HOURLY_PLAN = {
+    8: ["casa"],
+    9: ["beleza"],
+    10: ["casa"],
+    11: ["*"],
+    12: ["casa", "beleza"],
+    13: ["*"],
+    14: ["casa"],
+    15: ["*"],
+    16: ["beleza"],
+    17: ["casa"],
+    18: ["casa", "*"],
+    19: ["beleza"],
+    20: ["casa", "*"],
+    21: ["casa", "*"],
+    22: ["*"],
+}
+# Rodada fora desses horários (teste manual): usa isto.
+DEFAULT_ROUND = ["casa"]
 
 # Intervalo aleatório entre uma mensagem e outra, em segundos.
 # Intervalos maiores reduzem o risco de bloqueio do número.
@@ -16,10 +37,6 @@ MIN_COMMISSION = 0.03
 # Ignorar produtos fora desta faixa de preço (R$).
 MIN_PRICE = 10
 MAX_PRICE = 3000
-
-# Público do grupo é majoritariamente feminino (dez/2026): cada rodada tem estes
-# nichos fixos (podem repetir) e completa o resto com o rodízio dos demais.
-FIXED_NICHES_PER_ROUND = ["casa", "casa", "beleza"]
 
 # Cada nicho: nome, emoji, frases de gancho e palavras-chave de busca.
 # "kw" = busca em português (Shopee). "kw_en" = busca em inglês (AliExpress).
