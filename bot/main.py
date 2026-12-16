@@ -39,12 +39,18 @@ def save_state(state: dict) -> None:
 
 
 def niches_for_round(now: datetime) -> list:
-    """Rodízio: cada rodada pega os próximos N nichos da lista, continuando de onde parou."""
+    """Nichos fixos da rodada (FIXED_NICHES_PER_ROUND) + rodízio dos demais, continuando de onde parou."""
+    by_id = {n["id"]: n for n in config.NICHES}
+    fixed = [by_id[i] for i in getattr(config, "FIXED_NICHES_PER_ROUND", []) if i in by_id]
+    fixed = fixed[:config.POSTS_PER_ROUND]
+    others = [n for n in config.NICHES if n["id"] not in {f["id"] for f in fixed}]
+    slots = min(config.POSTS_PER_ROUND - len(fixed), len(others))
+    if slots <= 0:
+        return fixed
     round_of_day = sum(now.hour >= h for h in (11, 15, 20))  # 9h=0, 12h=1, 18h=2, 21h=3
     rounds_so_far = now.toordinal() * 4 + round_of_day
-    n = len(config.NICHES)
-    start = (rounds_so_far * config.POSTS_PER_ROUND) % n
-    return [config.NICHES[(start + i) % n] for i in range(min(config.POSTS_PER_ROUND, n))]
+    start = (rounds_so_far * slots) % len(others)
+    return fixed + [others[(start + i) % len(others)] for i in range(slots)]
 
 
 def find_offer(niche: dict, posted_keys: set, rng):
@@ -102,6 +108,7 @@ def run(dry_run: bool) -> int:
         if not offer:
             print("  nenhum produto elegível")
             continue
+        posted_keys.add(offer.key)  # casa aparece 2x na rodada: não repetir o mesmo produto
         if offer.platform == "aliexpress":
             offer.link = aliexpress.shorten(offer)
         caption = message.build(offer, niche, rng)
@@ -118,7 +125,6 @@ def run(dry_run: bool) -> int:
                 continue
             state["posted"].append({"key": offer.key, "niche": niche["id"], "at": now.isoformat(),
                                     "title": offer.title[:80], "score": offer.score})
-            posted_keys.add(offer.key)
             sent += 1
             save_state(state)
     if send:

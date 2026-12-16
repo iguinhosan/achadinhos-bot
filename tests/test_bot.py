@@ -73,6 +73,13 @@ class RotationTests(unittest.TestCase):
             seen |= {n["id"] for n in picked}
         self.assertEqual(len(seen), len(config.NICHES))
 
+    def test_every_round_leads_with_casa_and_beleza(self):
+        for hour in (9, 12, 18, 21):
+            ids = [n["id"] for n in niches_for_round(datetime(2026, 12, 16, hour, tzinfo=BRT))]
+            self.assertEqual(ids[:3], ["casa", "casa", "beleza"])
+            self.assertEqual(len(ids), config.POSTS_PER_ROUND)
+            self.assertNotIn("casa", ids[3:])
+
 
 class ProviderTests(unittest.TestCase):
     def test_shopee_signature(self):

@@ -17,6 +17,10 @@ MIN_COMMISSION = 0.03
 MIN_PRICE = 10
 MAX_PRICE = 3000
 
+# Público do grupo é majoritariamente feminino (dez/2026): cada rodada tem estes
+# nichos fixos (podem repetir) e completa o resto com o rodízio dos demais.
+FIXED_NICHES_PER_ROUND = ["casa", "casa", "beleza"]
+
 # Cada nicho: nome, emoji, frases de gancho e palavras-chave de busca.
 # "kw" = busca em português (Shopee). "kw_en" = busca em inglês (AliExpress).
 # "match" = o título do produto precisa ter pelo menos uma dessas palavras (sem acento),
@@ -57,11 +61,17 @@ NICHES = [
         "id": "casa",
         "name": "Casa, Cozinha e Organização",
         "emoji": "🏠",
-        "hooks": ["CASA ORGANIZADA", "UTILIDADE DO DIA", "COZINHA PRÁTICA"],
+        "hooks": ["CASA ORGANIZADA", "UTILIDADE DO DIA", "COZINHA PRÁTICA", "CASA LINDA GASTANDO POUCO",
+                  "AMEI PRA MINHA CASA", "ACHADINHO DO LAR"],
         "kw": ["organizador", "utensílios cozinha", "jogo de panelas", "jogo de cama",
-               "toalha de banho", "decoração minimalista"],
-        "kw_en": ["kitchen organizer", "storage box", "kitchen gadgets", "led strip room"],
-        "match": ['organizador', 'cozinha', 'panela', 'cama', 'toalha', 'decora', 'banheiro', 'armazen', 'prateleira', 'utensil', 'faca', 'pote', 'luminaria', 'lencol', 'tapete', 'cortina'],
+               "toalha de banho", "decoração minimalista", "pote hermético", "organizador geladeira",
+               "mop giratório", "acessórios airfryer", "cesto organizador", "jogo de copos",
+               "tapete sala", "cortina blackout", "kit banheiro", "porta temperos",
+               "escorredor de louça", "luminária decorativa"],
+        "kw_en": ["kitchen organizer", "storage box", "kitchen gadgets", "led strip room",
+                  "fridge organizer", "air fryer accessories", "bathroom organizer", "spice rack"],
+        "match": ['organizador', 'cozinha', 'panela', 'cama', 'toalha', 'decora', 'banheiro', 'armazen', 'prateleira', 'utensil', 'faca', 'pote', 'luminaria', 'lencol', 'tapete', 'cortina',
+                  'geladeira', 'mop', 'limpeza', 'vassoura', 'lixeira', 'cesto', 'copo', 'taca', 'jarra', 'garrafa', 'assadeira', 'forma', 'airfryer', 'air fryer', 'tempero', 'escorredor', 'louca', 'travesseiro', 'edredom', 'casa', 'lar', 'mesa', 'vaso'],
     },
     {
         "id": "tech_auto",
