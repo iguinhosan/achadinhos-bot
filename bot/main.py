@@ -38,12 +38,17 @@ def save_state(state: dict) -> None:
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n")
 
 
+def round_key(now: datetime) -> str:
+    return f"{now.hour:02d}:{'00' if now.minute < 30 else '30'}"
+
+
 def niches_for_round(now: datetime) -> list:
-    """Nichos da rodada desta hora (config.HOURLY_PLAN). Cada "*" pega o próximo nicho
-    do rodízio dos que não têm horário fixo, continuando de onde parou no dia."""
+    """Nichos da rodada deste horário (config.ROUND_PLAN, de 30 em 30 min). Cada "*" pega o
+    próximo nicho do rodízio dos que não têm vaga fixa, continuando de onde parou no dia."""
     by_id = {n["id"]: n for n in config.NICHES}
-    plan = config.HOURLY_PLAN.get(now.hour, config.DEFAULT_ROUND)
-    fixed_ids = {i for slots in config.HOURLY_PLAN.values() for i in slots if i != "*"}
+    key = round_key(now)
+    plan = config.ROUND_PLAN.get(key, config.DEFAULT_ROUND)
+    fixed_ids = {i for slots in config.ROUND_PLAN.values() for i in slots if i != "*"}
     alt = set(getattr(config, "ROTATION_EVERY_OTHER_DAY", []))
     active = set(getattr(config, "ACTIVE_NICHES", [n["id"] for n in config.NICHES]))
     base = [n for n in config.NICHES
@@ -53,7 +58,7 @@ def niches_for_round(now: datetime) -> list:
     if now.toordinal() % 2 == 0:  # dia par: nichos de dia alternado abrem o rodízio
         others = [n for n in config.NICHES if n["id"] in alt] + others
     # quantos "*" já passaram hoje antes desta hora
-    used = sum(slots.count("*") for h, slots in config.HOURLY_PLAN.items() if h < now.hour)
+    used = sum(slots.count("*") for k, slots in config.ROUND_PLAN.items() if k < key)
     out = []
     for slot in plan:
         if slot == "*":
@@ -92,6 +97,15 @@ def find_offer(niche: dict, posted_keys: set, rng):
         try:
             garimpo = [o for o in planilha.for_niche(niche["id"]) if o.key not in posted_keys]
             print(f"  planilha do garimpo: {len(garimpo)} produtos novos")
+        except Exception as e:
+            print(f"  ! erro ao ler a planilha: {e}", file=sys.stderr)
+    if not garimpo and not offers and planilha.is_configured():
+        # nicho sem produto novo na planilha: usa o melhor de outro nicho ativo
+        try:
+            active = set(getattr(config, "ACTIVE_NICHES", []))
+            garimpo = [o for o in planilha.load()
+                       if o.key not in posted_keys and (not active or o.niche in active)]
+            print(f"  sem produto do nicho; reserva de outros nichos: {len(garimpo)}")
         except Exception as e:
             print(f"  ! erro ao ler a planilha: {e}", file=sys.stderr)
     offers = [o for o in offers if not is_blocked(o)]
@@ -133,6 +147,7 @@ def run(dry_run: bool) -> int:
         posted_keys.add(offer.key)  # casa aparece 2x na rodada: não repetir o mesmo produto
         if offer.platform == "aliexpress":
             offer.link = aliexpress.shorten(offer)
+        niche = next((n for n in config.NICHES if n["id"] == offer.niche), niche)
         caption = message.build(offer, niche, rng)
         print(f"  escolhido: {offer.key} nota={offer.score} vendas={offer.sales} "
               f"comissão={offer.commission_rate:.0%}\n")

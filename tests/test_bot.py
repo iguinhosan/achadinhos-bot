@@ -66,36 +66,39 @@ class NicheMatchTests(unittest.TestCase):
 
 class RotationTests(unittest.TestCase):
     def day(self, d=16):
-        return {h: [n["id"] for n in niches_for_round(datetime(2026, 12, d, h, tzinfo=BRT))]
-                for h in range(24)}
+        out = {}
+        for h in range(24):
+            for m in (5, 35):
+                out[f"{h:02d}:{m:02d}"] = [n["id"] for n in niches_for_round(datetime(2026, 12, d, h, m, tzinfo=BRT))]
+        return out
 
-    def test_every_niche_appears_within_two_days(self):
-        for d in (14, 15, 16):
-            seen = {i for dd in (d, d + 1) for ids in self.day(dd).values() for i in ids}
-            self.assertEqual(seen, set(config.ACTIVE_NICHES))
+    def plan_ids(self, d=16):
+        return [i for k, l in self.day(d).items() if k[:2] + (":00" if k[3] == "0" else ":30") in config.ROUND_PLAN for i in l]
+
+    def test_three_products_every_half_hour(self):
+        for k, ids in self.day().items():
+            if 8 <= int(k[:2]) <= 22:
+                self.assertEqual(len(ids), 3, k)
+
+    def test_casa_every_round_and_active_niches_only(self):
+        ids = self.plan_ids()
+        self.assertEqual(ids.count("casa"), 30)
+        self.assertEqual(ids.count("beleza"), 15)
+        self.assertEqual(set(ids), set(config.ACTIVE_NICHES))
 
     def test_inactive_niches_never_posted(self):
         for d in range(10, 20):
-            for ids in self.day(d).values():
-                self.assertFalse({"moda", "saude", "pet", "geek"} & set(ids))
+            self.assertFalse({"moda", "saude", "pet", "geek"} & set(self.plan_ids(d)))
+
+    def test_off_hours_use_default(self):
+        self.assertEqual(self.day()["03:05"], config.DEFAULT_ROUND)
 
     def test_blocked_words(self):
         from bot.main import is_blocked
         from types import SimpleNamespace as N
         self.assertTrue(is_blocked(N(title="Fantasia de Halloween rainha de copas")))
+        self.assertTrue(is_blocked(N(title="Vestido longo floral")))
         self.assertFalse(is_blocked(N(title="Pote hermético de vidro")))
-
-    def test_daily_mix_focuses_on_casa(self):
-        ids = [i for h, l in self.day().items() if h in config.HOURLY_PLAN for i in l]
-        self.assertEqual(len(ids), 19)
-        self.assertEqual(ids.count("casa"), 9)
-        self.assertEqual(ids.count("beleza"), 4)
-
-    def test_lunch_round_has_casa_and_beleza(self):
-        self.assertEqual(self.day()[12], ["casa", "beleza"])
-
-    def test_off_hours_use_default(self):
-        self.assertEqual(self.day()[3], config.DEFAULT_ROUND)
 
 
 class ProviderTests(unittest.TestCase):
