@@ -45,7 +45,9 @@ def niches_for_round(now: datetime) -> list:
     plan = config.HOURLY_PLAN.get(now.hour, config.DEFAULT_ROUND)
     fixed_ids = {i for slots in config.HOURLY_PLAN.values() for i in slots if i != "*"}
     alt = set(getattr(config, "ROTATION_EVERY_OTHER_DAY", []))
-    base = [n for n in config.NICHES if n["id"] not in fixed_ids and n["id"] not in alt]
+    active = set(getattr(config, "ACTIVE_NICHES", [n["id"] for n in config.NICHES]))
+    base = [n for n in config.NICHES
+            if n["id"] in active and n["id"] not in fixed_ids and n["id"] not in alt]
     k = now.toordinal() % len(base) if base else 0
     others = base[k:] + base[:k]
     if now.toordinal() % 2 == 0:  # dia par: nichos de dia alternado abrem o rodízio

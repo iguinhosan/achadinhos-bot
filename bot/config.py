@@ -3,7 +3,7 @@
 # Uma rodada por hora, das 8h às 22h (horário de Brasília). Cada hora lista os nichos
 # que saem nela; "*" = próximo nicho do rodízio dos demais (moda, saúde, tech, pet...).
 # Público do grupo é majoritariamente feminino (dez/2026): foco em casa, depois beleza.
-# Total: 19 posts/dia (9 casa, 4 beleza, 6 rodízio). Picos com 2 posts: 12h, 18h, 20h, 21h.
+# Total: 19 posts/dia (9 casa, 4 beleza, 6 rodízio entre eletrônicos e bebê/brinquedos). Picos com 2 posts: 12h, 18h, 20h, 21h.
 HOURLY_PLAN = {
     8: ["casa"],
     9: ["beleza"],
@@ -21,11 +21,15 @@ HOURLY_PLAN = {
     21: ["casa", "*"],
     22: ["casa"],
 }
-# Nichos que entram no rodízio só em dias alternados (Igor pediu menos moda, 16/12).
-ROTATION_EVERY_OTHER_DAY = ["moda"]
+# Nichos que entram no rodízio só em dias alternados.
+ROTATION_EVERY_OTHER_DAY = []
+
+# Só estes nichos são postados (Igor, 17/12): utensílios de casa, eletrônicos, beleza e
+# bebê/brinquedos. Moda, saúde, pet e geek ficam de fora.
+ACTIVE_NICHES = ["casa", "beleza", "tech_auto", "gadgets", "infantil"]
 
 # Produto com qualquer destas palavras no título nunca é postado (vale para todas as fontes).
-BLOCKED_WORDS = ["halloween", "fantasia", "cosplay", "traje", "costume", "carnaval"]
+BLOCKED_WORDS = ["halloween", "fantasia", "cosplay", "traje", "costume", "carnaval", "vestido"]
 # Buscar também pela API do AliExpress? A busca por palavra traz muito produto aleatório
 # (fantasia de Halloween, acessório de Tesla...). Desligado: o robô posta só os produtos
 # garimpados na planilha, que foram escolhidos a dedo.

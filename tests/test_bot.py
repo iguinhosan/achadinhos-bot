@@ -72,11 +72,12 @@ class RotationTests(unittest.TestCase):
     def test_every_niche_appears_within_two_days(self):
         for d in (14, 15, 16):
             seen = {i for dd in (d, d + 1) for ids in self.day(dd).values() for i in ids}
-            self.assertEqual(seen, {n["id"] for n in config.NICHES})
+            self.assertEqual(seen, set(config.ACTIVE_NICHES))
 
-    def test_moda_every_other_day(self):
-        days = [any("moda" in l for l in self.day(d).values()) for d in range(10, 20)]
-        self.assertEqual(sum(days), 5)
+    def test_inactive_niches_never_posted(self):
+        for d in range(10, 20):
+            for ids in self.day(d).values():
+                self.assertFalse({"moda", "saude", "pet", "geek"} & set(ids))
 
     def test_blocked_words(self):
         from bot.main import is_blocked
