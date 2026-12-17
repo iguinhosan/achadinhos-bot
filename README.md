@@ -1,6 +1,6 @@
 # Robô de ofertas · Achadinhos Eureka
 
-4 vezes por dia (9h, 12h, 18h e 21h, horário de Brasília) o robô:
+De hora em hora, das 8h às 22h (horário de Brasília), o robô:
 
 1. Escolhe 5 nichos em rodízio (os 9 nichos são cobertos todo dia).
 2. Busca produtos na **Shopee** e no **AliExpress** pelas APIs oficiais de afiliado.
@@ -49,7 +49,7 @@ Nunca coloque chaves no código nem mande no chat.
 - Sem os secrets da Z-API, o robô sempre roda em modo de teste.
 
 ## Ajustes
-Tudo fica em [`bot/config.py`](bot/config.py): posts por rodada, intervalo entre mensagens,
+Tudo fica em [`bot/config.py`](bot/config.py): nichos de cada hora (`HOURLY_PLAN`), intervalo entre mensagens,
 comissão mínima, faixa de preço, nichos, palavras-chave e frases de gancho.
 
 ## Cuidados com o número

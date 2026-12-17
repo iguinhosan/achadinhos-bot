@@ -1,7 +1,42 @@
 """Configuração editável do robô: nichos, palavras-chave, ganchos e volume."""
 
-# Quantos produtos postar em cada rodada (4 rodadas por dia).
-POSTS_PER_ROUND = 5
+# Uma rodada por hora, das 8h às 22h (horário de Brasília). Cada hora lista os nichos
+# que saem nela; "*" = próximo nicho do rodízio dos demais (moda, saúde, tech, pet...).
+# Público do grupo é majoritariamente feminino (dez/2026): foco em casa, depois beleza.
+# Total: 19 posts/dia (9 casa, 4 beleza, 6 rodízio entre eletrônicos e bebê/brinquedos). Picos com 2 posts: 12h, 18h, 20h, 21h.
+HOURLY_PLAN = {
+    8: ["casa"],
+    9: ["beleza"],
+    10: ["casa"],
+    11: ["*"],
+    12: ["casa", "beleza"],
+    13: ["*"],
+    14: ["casa"],
+    15: ["*"],
+    16: ["beleza"],
+    17: ["casa"],
+    18: ["casa", "*"],
+    19: ["beleza"],
+    20: ["casa", "*"],
+    21: ["casa", "*"],
+    22: ["casa"],
+}
+# Nichos que entram no rodízio só em dias alternados.
+ROTATION_EVERY_OTHER_DAY = []
+
+# Só estes nichos são postados (Igor, 17/12): utensílios de casa, eletrônicos, beleza e
+# bebê/brinquedos. Moda, saúde, pet e geek ficam de fora.
+ACTIVE_NICHES = ["casa", "beleza", "tech_auto", "gadgets", "infantil"]
+
+# Produto com qualquer destas palavras no título nunca é postado (vale para todas as fontes).
+BLOCKED_WORDS = ["halloween", "fantasia", "cosplay", "traje", "costume", "carnaval", "vestido"]
+# Buscar também pela API do AliExpress? A busca por palavra traz muito produto aleatório
+# (fantasia de Halloween, acessório de Tesla...). Desligado: o robô posta só os produtos
+# garimpados na planilha, que foram escolhidos a dedo.
+USE_ALIEXPRESS_SEARCH = False
+
+# Rodada fora desses horários (teste manual): usa isto.
+DEFAULT_ROUND = ["casa"]
 
 # Intervalo aleatório entre uma mensagem e outra, em segundos.
 # Intervalos maiores reduzem o risco de bloqueio do número.
@@ -57,11 +92,17 @@ NICHES = [
         "id": "casa",
         "name": "Casa, Cozinha e Organização",
         "emoji": "🏠",
-        "hooks": ["CASA ORGANIZADA", "UTILIDADE DO DIA", "COZINHA PRÁTICA"],
+        "hooks": ["CASA ORGANIZADA", "UTILIDADE DO DIA", "COZINHA PRÁTICA", "CASA LINDA GASTANDO POUCO",
+                  "AMEI PRA MINHA CASA", "ACHADINHO DO LAR"],
         "kw": ["organizador", "utensílios cozinha", "jogo de panelas", "jogo de cama",
-               "toalha de banho", "decoração minimalista"],
-        "kw_en": ["kitchen organizer", "storage box", "kitchen gadgets", "led strip room"],
-        "match": ['organizador', 'cozinha', 'panela', 'cama', 'toalha', 'decora', 'banheiro', 'armazen', 'prateleira', 'utensil', 'faca', 'pote', 'luminaria', 'lencol', 'tapete', 'cortina'],
+               "toalha de banho", "decoração minimalista", "pote hermético", "organizador geladeira",
+               "mop giratório", "acessórios airfryer", "cesto organizador", "jogo de copos",
+               "tapete sala", "cortina blackout", "kit banheiro", "porta temperos",
+               "escorredor de louça", "luminária decorativa"],
+        "kw_en": ["kitchen organizer", "storage box", "kitchen gadgets", "led strip room",
+                  "fridge organizer", "air fryer accessories", "bathroom organizer", "spice rack"],
+        "match": ['organizador', 'cozinha', 'panela', 'cama', 'toalha', 'decora', 'banheiro', 'armazen', 'prateleira', 'utensil', 'faca', 'pote', 'luminaria', 'lencol', 'tapete', 'cortina',
+                  'geladeira', 'mop', 'limpeza', 'vassoura', 'lixeira', 'cesto', 'copo', 'taca', 'jarra', 'garrafa', 'assadeira', 'forma', 'airfryer', 'air fryer', 'tempero', 'escorredor', 'louca', 'travesseiro', 'edredom', 'casa', 'lar', 'mesa', 'vaso'],
     },
     {
         "id": "tech_auto",

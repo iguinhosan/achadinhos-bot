@@ -39,18 +39,44 @@ def save_state(state: dict) -> None:
 
 
 def niches_for_round(now: datetime) -> list:
-    """Rodízio: cada rodada pega os próximos N nichos da lista, continuando de onde parou."""
-    round_of_day = sum(now.hour >= h for h in (11, 15, 20))  # 9h=0, 12h=1, 18h=2, 21h=3
-    rounds_so_far = now.toordinal() * 4 + round_of_day
-    n = len(config.NICHES)
-    start = (rounds_so_far * config.POSTS_PER_ROUND) % n
-    return [config.NICHES[(start + i) % n] for i in range(min(config.POSTS_PER_ROUND, n))]
+    """Nichos da rodada desta hora (config.HOURLY_PLAN). Cada "*" pega o próximo nicho
+    do rodízio dos que não têm horário fixo, continuando de onde parou no dia."""
+    by_id = {n["id"]: n for n in config.NICHES}
+    plan = config.HOURLY_PLAN.get(now.hour, config.DEFAULT_ROUND)
+    fixed_ids = {i for slots in config.HOURLY_PLAN.values() for i in slots if i != "*"}
+    alt = set(getattr(config, "ROTATION_EVERY_OTHER_DAY", []))
+    active = set(getattr(config, "ACTIVE_NICHES", [n["id"] for n in config.NICHES]))
+    base = [n for n in config.NICHES
+            if n["id"] in active and n["id"] not in fixed_ids and n["id"] not in alt]
+    k = now.toordinal() % len(base) if base else 0
+    others = base[k:] + base[:k]
+    if now.toordinal() % 2 == 0:  # dia par: nichos de dia alternado abrem o rodízio
+        others = [n for n in config.NICHES if n["id"] in alt] + others
+    # quantos "*" já passaram hoje antes desta hora
+    used = sum(slots.count("*") for h, slots in config.HOURLY_PLAN.items() if h < now.hour)
+    out = []
+    for slot in plan:
+        if slot == "*":
+            if others:
+                out.append(others[used % len(others)])
+                used += 1
+        elif slot in by_id:
+            out.append(by_id[slot])
+    return out
+
+
+def is_blocked(offer) -> bool:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", (offer.title or "").lower()).encode("ascii", "ignore").decode()
+    return any(w in t for w in getattr(config, "BLOCKED_WORDS", []))
 
 
 def find_offer(niche: dict, posted_keys: set, rng):
     offers = []
     for provider, kw_field in PROVIDERS:
         if not provider.is_configured():
+            continue
+        if provider is aliexpress and not getattr(config, "USE_ALIEXPRESS_SEARCH", True):
             continue
         keyword = rng.choice(niche[kw_field])
         try:
@@ -68,6 +94,8 @@ def find_offer(niche: dict, posted_keys: set, rng):
             print(f"  planilha do garimpo: {len(garimpo)} produtos novos")
         except Exception as e:
             print(f"  ! erro ao ler a planilha: {e}", file=sys.stderr)
+    offers = [o for o in offers if not is_blocked(o)]
+    garimpo = [o for o in garimpo if not is_blocked(o)]
     # Produto garimpado já foi escolhido a dedo: não passa pelo filtro de palavra do nicho.
     chosen = scoring.best(offers + garimpo, posted_keys, niche,
                           skip_match={o.key for o in garimpo})
@@ -102,6 +130,7 @@ def run(dry_run: bool) -> int:
         if not offer:
             print("  nenhum produto elegível")
             continue
+        posted_keys.add(offer.key)  # casa aparece 2x na rodada: não repetir o mesmo produto
         if offer.platform == "aliexpress":
             offer.link = aliexpress.shorten(offer)
         caption = message.build(offer, niche, rng)
@@ -118,7 +147,6 @@ def run(dry_run: bool) -> int:
                 continue
             state["posted"].append({"key": offer.key, "niche": niche["id"], "at": now.isoformat(),
                                     "title": offer.title[:80], "score": offer.score})
-            posted_keys.add(offer.key)
             sent += 1
             save_state(state)
     if send:

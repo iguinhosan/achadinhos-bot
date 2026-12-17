@@ -65,13 +65,37 @@ class NicheMatchTests(unittest.TestCase):
 
 
 class RotationTests(unittest.TestCase):
-    def test_round_covers_all_niches_over_the_day(self):
-        seen = set()
-        for hour in (9, 12, 18, 21):
-            picked = niches_for_round(datetime(2026, 12, 14, hour, tzinfo=BRT))
-            self.assertEqual(len(picked), config.POSTS_PER_ROUND)
-            seen |= {n["id"] for n in picked}
-        self.assertEqual(len(seen), len(config.NICHES))
+    def day(self, d=16):
+        return {h: [n["id"] for n in niches_for_round(datetime(2026, 12, d, h, tzinfo=BRT))]
+                for h in range(24)}
+
+    def test_every_niche_appears_within_two_days(self):
+        for d in (14, 15, 16):
+            seen = {i for dd in (d, d + 1) for ids in self.day(dd).values() for i in ids}
+            self.assertEqual(seen, set(config.ACTIVE_NICHES))
+
+    def test_inactive_niches_never_posted(self):
+        for d in range(10, 20):
+            for ids in self.day(d).values():
+                self.assertFalse({"moda", "saude", "pet", "geek"} & set(ids))
+
+    def test_blocked_words(self):
+        from bot.main import is_blocked
+        from types import SimpleNamespace as N
+        self.assertTrue(is_blocked(N(title="Fantasia de Halloween rainha de copas")))
+        self.assertFalse(is_blocked(N(title="Pote hermético de vidro")))
+
+    def test_daily_mix_focuses_on_casa(self):
+        ids = [i for h, l in self.day().items() if h in config.HOURLY_PLAN for i in l]
+        self.assertEqual(len(ids), 19)
+        self.assertEqual(ids.count("casa"), 9)
+        self.assertEqual(ids.count("beleza"), 4)
+
+    def test_lunch_round_has_casa_and_beleza(self):
+        self.assertEqual(self.day()[12], ["casa", "beleza"])
+
+    def test_off_hours_use_default(self):
+        self.assertEqual(self.day()[3], config.DEFAULT_ROUND)
 
 
 class ProviderTests(unittest.TestCase):
@@ -189,3 +213,10 @@ class SenderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_planilha_cabecalho_com_porcentagem():
+    from bot.providers.planilha import parse_row
+    o = parse_row({"plataforma": "shopee", "titulo": "X", "preco_por": "10,00",
+                   "Comissão%": "13", "vendas": "1mil+", "link": "https://s.shopee.com.br/a"})
+    assert abs(o.commission_rate - 0.13) < 1e-9

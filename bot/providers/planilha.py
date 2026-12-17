@@ -57,7 +57,15 @@ def parse_commission(text) -> float:
     return v / 100 if v > 1 else v
 
 
+def _norm_key(k) -> str:
+    """'Comissão %' -> 'comissao': ignora acento, maiúscula, espaço e símbolos no cabeçalho."""
+    import unicodedata
+    k = unicodedata.normalize("NFKD", str(k or "")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z_]", "", k.lower())
+
+
 def parse_row(row: dict):
+    row = {_norm_key(k): v for k, v in row.items()}
     get = lambda k: (row.get(k) or "").strip()
     link = get("link")
     if not link.startswith("http"):
