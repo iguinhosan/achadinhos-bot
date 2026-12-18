@@ -1,26 +1,12 @@
 """Configuração editável do robô: nichos, palavras-chave, ganchos e volume."""
 
-# Uma rodada por hora, das 8h às 22h (horário de Brasília). Cada hora lista os nichos
-# que saem nela; "*" = próximo nicho do rodízio dos demais (moda, saúde, tech, pet...).
-# Público do grupo é majoritariamente feminino (dez/2026): foco em casa, depois beleza.
-# Total: 19 posts/dia (9 casa, 4 beleza, 6 rodízio entre eletrônicos e bebê/brinquedos). Picos com 2 posts: 12h, 18h, 20h, 21h.
-HOURLY_PLAN = {
-    8: ["casa"],
-    9: ["beleza"],
-    10: ["casa"],
-    11: ["*"],
-    12: ["casa", "beleza"],
-    13: ["*"],
-    14: ["casa"],
-    15: ["*"],
-    16: ["beleza"],
-    17: ["casa"],
-    18: ["casa", "*"],
-    19: ["beleza"],
-    20: ["casa", "*"],
-    21: ["casa", "*"],
-    22: ["casa"],
-}
+# Uma rodada a cada 30 minutos, das 8h às 22h30 (horário de Brasília), com 3 produtos cada
+# (Igor, 17/12: envio recorrente segura quem entra no grupo). "*" = próximo nicho do rodízio
+# (eletrônicos e bebê/brinquedos). Casa em toda rodada; beleza nas rodadas da hora cheia.
+ROUND_PLAN = {}
+for _h in range(8, 23):
+    ROUND_PLAN[f"{_h:02d}:00"] = ["casa", "beleza", "*"]
+    ROUND_PLAN[f"{_h:02d}:30"] = ["casa", "*", "*"]
 # Nichos que entram no rodízio só em dias alternados.
 ROTATION_EVERY_OTHER_DAY = []
 
@@ -30,10 +16,6 @@ ACTIVE_NICHES = ["casa", "beleza", "tech_auto", "gadgets", "infantil"]
 
 # Produto com qualquer destas palavras no título nunca é postado (vale para todas as fontes).
 BLOCKED_WORDS = ["halloween", "fantasia", "cosplay", "traje", "costume", "carnaval", "vestido"]
-# Buscar também pela API do AliExpress? A busca por palavra traz muito produto aleatório
-# (fantasia de Halloween, acessório de Tesla...). Desligado: o robô posta só os produtos
-# garimpados na planilha, que foram escolhidos a dedo.
-USE_ALIEXPRESS_SEARCH = False
 
 # Rodada fora desses horários (teste manual): usa isto.
 DEFAULT_ROUND = ["casa"]
