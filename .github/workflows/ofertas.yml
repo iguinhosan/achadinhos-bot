@@ -2,10 +2,11 @@ name: Ofertas Achadinhos
 
 on:
   schedule:
-    # A cada 30 min, das 8h às 22h30 de Brasília (UTC-3 -> 11h às 23h e 0h-1h UTC).
-    # Minutos 5 e 35 para fugir do pico do GitHub na hora cheia.
-    - cron: "5,35 11-23 * * *"
-    - cron: "5,35 0,1 * * *"
+    # O robô fica ligado (bot/loop.py) e posta sozinho a cada 30 min, das 8h às 22h30.
+    # Estes agendamentos só religam o robô; se o GitHub pular algum, o próximo assume.
+    # UTC-3: 10h-23h e 0h-1h UTC = 7h-22h de Brasília.
+    - cron: "17 10-23 * * *"
+    - cron: "17 0,1 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -39,7 +40,7 @@ concurrency:
 jobs:
   rodada:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -72,7 +73,9 @@ jobs:
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
             python -m bot.main --dry-run
           else
-            python -m bot.main
+            git config user.name "achadinhos-bot"
+            git config user.email "achadinhos-bot@users.noreply.github.com"
+            python -m bot.loop
           fi
       - name: Salvar histórico de produtos postados
         if: always()

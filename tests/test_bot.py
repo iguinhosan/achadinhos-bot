@@ -223,3 +223,14 @@ def test_planilha_cabecalho_com_porcentagem():
     o = parse_row({"plataforma": "shopee", "titulo": "X", "preco_por": "10,00",
                    "Comissão%": "13", "vendas": "1mil+", "link": "https://s.shopee.com.br/a"})
     assert abs(o.commission_rate - 0.13) < 1e-9
+
+
+class LoopTests(unittest.TestCase):
+    def test_due_slot(self):
+        from bot.loop import due_slot
+        t = lambda h, m: datetime(2026, 12, 18, h, m, tzinfo=BRT)
+        self.assertEqual(due_slot(t(10, 2), ""), "2026-12-18 10:00")
+        self.assertIsNone(due_slot(t(10, 2), "2026-12-18 10:00"))  # já postou
+        self.assertIsNone(due_slot(t(10, 27), ""))  # atrasado demais: espera a próxima
+        self.assertEqual(due_slot(t(10, 31), "2026-12-18 10:00"), "2026-12-18 10:30")
+        self.assertIsNone(due_slot(t(3, 0), ""))  # madrugada
