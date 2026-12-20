@@ -1,55 +1,6 @@
 {
  "posted": [
   {
-   "key": "mercadolivre:https://meli.la/2T7KdEb",
-   "niche": "moda",
-   "at": "2026-12-12T22:50:25.126097-03:00",
-   "title": "Kit 4 Shorts 2 Em 1 Duplo Dryfit Masculino Compressão Térmica",
-   "score": 118.5001
-  },
-  {
-   "key": "magalu:https://www.magazinevoce.com.br/magazineachadinhoseureka/fone-de-ouvido-bluetooth-samsung-buds-core-com-microfone-cancelamento-de-ruido-esportivo-intra-auricular-true-wireless-branco/p/240580400/ea/fobt/",
-   "niche": "tech_auto",
-   "at": "2026-12-12T22:50:25.126097-03:00",
-   "title": "Fone de Ouvido Bluetooth Samsung Buds Core com Microfone e Cancelamento de Ruído",
-   "score": 21.4488
-  },
-  {
-   "key": "aliexpress:1005008251771538",
-   "niche": "saude",
-   "at": "2026-12-13T09:23:39.171613-03:00",
-   "title": "Faixa de resistência resistente de 20 ~ 230lbs, treinamento de agilidade, equipa",
-   "score": 40.7086
-  },
-  {
-   "key": "aliexpress:1005008253500940",
-   "niche": "casa",
-   "at": "2026-12-13T09:23:39.171613-03:00",
-   "title": "Spray de óleo para cozinhar-dispensador de azeite garrafa pulverizador névoa-reu",
-   "score": 39.1178
-  },
-  {
-   "key": "aliexpress:1005008359205845",
-   "niche": "tech_auto",
-   "at": "2026-12-13T09:23:39.171613-03:00",
-   "title": "Tira de enchimento de lacuna de assento de carro, tira de enchimento à prova de ",
-   "score": 52.8271
-  },
-  {
-   "key": "aliexpress:1005013266056870",
-   "niche": "pet",
-   "at": "2026-12-13T09:23:39.171613-03:00",
-   "title": "Brinquedo para Cães, Bola Rolante Interativa Recarregável para Gatos, Brinquedos",
-   "score": 37.736
-  },
-  {
-   "key": "aliexpress:1005010701987686",
-   "niche": "infantil",
-   "at": "2026-12-13T09:23:39.171613-03:00",
-   "title": "16 pçs menina arco grampos de cabelo bonito doce cor ano novo novo estilo bb cli",
-   "score": 46.8359
-  },
-  {
    "key": "aliexpress:1005011821723682",
    "niche": "tech_auto",
    "at": "2026-12-14T00:02:44.494158-03:00",
@@ -1618,5 +1569,5 @@
    "score": 33.3104
   }
  ],
- "last_slot": "2026-12-19 22:30"
+ "last_slot": "2026-12-20 12:30"
 }
