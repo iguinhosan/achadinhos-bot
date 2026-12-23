@@ -3,7 +3,7 @@ name: Ofertas Achadinhos
 on:
   schedule:
     # O robô fica ligado (bot/loop.py) e posta sozinho a cada 30 min, das 8h às 22h30.
-    # Estes agendamentos só religam o robô; se o GitHub pular algum, o próximo assume.
+    # Cada execução religa a próxima; estes agendamentos são só reserva.
     # UTC-3: 10h-23h e 0h-1h UTC = 7h-22h de Brasília.
     - cron: "17 10-23 * * *"
     - cron: "17 0,1 * * *"
@@ -32,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  # para o robô se religar sozinho ao fim de cada execução
 
 concurrency:
   group: ofertas
@@ -84,6 +85,14 @@ jobs:
           git config user.email "achadinhos-bot@users.noreply.github.com"
           git add state/posted.json
           git diff --cached --quiet || (git commit -m "estado: produtos postados" && git push)
+      - name: Religar o robô
+        # Só no modo normal (agendado ou disparo manual com envio real, sem testes).
+        if: >-
+          always() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch'
+          && !inputs.dry_run && !inputs.teste_plataformas && inputs.testar_foto == '' && !inputs.listar_grupos))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ofertas.yml --ref main -f dry_run=false
 
   testes:
     runs-on: ubuntu-latest

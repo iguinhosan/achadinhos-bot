@@ -81,7 +81,7 @@ def find_offer(niche: dict, posted_keys: set, rng):
     for provider, kw_field in PROVIDERS:
         if not provider.is_configured():
             continue
-        if provider is aliexpress and not getattr(config, "USE_ALIEXPRESS_SEARCH", True):
+        if provider is aliexpress and not getattr(config, "USE_ALIEXPRESS_SEARCH", False):
             continue
         keyword = rng.choice(niche[kw_field])
         try:
