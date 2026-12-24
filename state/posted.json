@@ -1,13 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/1BOjNRzVyB",
-   "niche": "beleza",
-   "at": "2026-12-17T19:44:25.305049-03:00",
-   "title": "Creme Gel Regenerador Facial Gota de Colágeno Kokeshi 45g",
-   "score": 142.6015
-  },
-  {
    "key": "mercadolivre:https://meli.la/2iuZHNz",
    "niche": "casa",
    "at": "2026-12-17T23:05:32.657638-03:00",
@@ -2682,5 +2675,5 @@
    "score": 24.7008
   }
  ],
- "last_slot": "2026-12-24 19:30"
+ "last_slot": "2026-12-24 20:00"
 }
