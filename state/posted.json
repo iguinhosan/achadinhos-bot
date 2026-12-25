@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "aliexpress:1005012482137895",
-   "niche": "casa",
-   "at": "2026-12-18T14:30:19.347415-03:00",
-   "title": "Gaiola de Grelha Rotativa Universal em Aço Inoxidável para Forno e Fritadeira El",
-   "score": 77.4
-  },
-  {
-   "key": "shopee:https://s.shopee.com.br/4Vf5o0TS0B",
-   "niche": "infantil",
-   "at": "2026-12-18T14:30:19.347415-03:00",
-   "title": "Tapete Infantil de Água Inflável Sensorial para Bebê Brinquedo Educativo",
-   "score": 54.5036
-  },
-  {
-   "key": "mercadolivre:https://meli.la/1mxz5V1",
-   "niche": "gadgets",
-   "at": "2026-12-18T14:30:19.347415-03:00",
-   "title": "Smartwatch Relógio de Liga de Alumínio Esportes Bettdow FB046",
-   "score": 47.7819
-  },
-  {
    "key": "aliexpress:1005008902605906",
    "niche": "casa",
    "at": "2026-12-18T15:00:19.615472-03:00",
@@ -2619,5 +2598,5 @@
    "score": 78.8814
   }
  ],
- "last_slot": "2026-12-25 14:00"
+ "last_slot": "2026-12-25 14:30"
 }
