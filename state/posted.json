@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/qlwAp5HKY",
-   "niche": "casa",
-   "at": "2026-12-19T15:00:15.140372-03:00",
-   "title": "Garrafa Térmica WATERSY 500ml - 48h Frio! Perfeita para Academia, Futebol e Dia ",
-   "score": 74.9059
-  },
-  {
-   "key": "mercadolivre:https://meli.la/1xJZJBH",
-   "niche": "beleza",
-   "at": "2026-12-19T15:00:15.140372-03:00",
-   "title": "Perfume Sedutor Árabe Sabah 100ml Original Feminino",
-   "score": 92.4001
-  },
-  {
-   "key": "aliexpress:1005004748398359",
-   "niche": "infantil",
-   "at": "2026-12-19T15:00:15.140372-03:00",
-   "title": "Sapatos de boneca de lona de 7 cm para boneca americana de 18 polegadas 11 cores",
-   "score": 34.0698
-  },
-  {
    "key": "shopee:https://s.shopee.com.br/7fcGJOenA6",
    "niche": "casa",
    "at": "2026-12-19T15:30:15.374163-03:00",
@@ -2603,6 +2582,27 @@
    "at": "2026-12-26T14:30:26.629907-03:00",
    "title": "Kit Bolsa de Bebê 2 peças Mala Maternidade e Mochila de Passeio",
    "score": 62.6687
+  },
+  {
+   "key": "shopee:https://s.shopee.com.br/1qeTMhI7ok",
+   "niche": "casa",
+   "at": "2026-12-26T15:00:09.216062-03:00",
+   "title": "Kit Saco de Lixo Perfumado Lavanda 10L Anti Odor Banheiro Pia Cozinha Lixeira 40",
+   "score": 75.9008
+  },
+  {
+   "key": "mercadolivre:https://meli.la/2P8dAGA",
+   "niche": "beleza",
+   "at": "2026-12-26T15:00:09.216062-03:00",
+   "title": "Escova Secadora Britânia Soft BEC07R 4 em 1 1300W Bivolt",
+   "score": 102.1256
+  },
+  {
+   "key": "mercadolivre:https://meli.la/1rY2vMK",
+   "niche": "gadgets",
+   "at": "2026-12-26T15:00:09.216062-03:00",
+   "title": "Projetor Smart Portátil Full Hd 4k Android13.0 Wi-fi Bluetooth Tv Mini Projetor ",
+   "score": 48.1805
   }
  ],
  "last_slot": "2026-12-26 15:00"
