@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "mercadolivre:https://meli.la/23sstes",
-   "niche": "casa",
-   "at": "2026-12-19T16:30:04.931655-03:00",
-   "title": "Fritadeira sem óleo air fryer 4L Mondial 1500W AFN-40-BFT",
-   "score": 70.713
-  },
-  {
-   "key": "aliexpress:1005008665496342",
-   "niche": "gadgets",
-   "at": "2026-12-19T16:30:04.931655-03:00",
-   "title": "Transmissor e receptor de vídeo hdmi sem fio de 200m 5g mini extensor tv stick p",
-   "score": 23.9489
-  },
-  {
-   "key": "aliexpress:1005012150674127",
-   "niche": "tech_auto",
-   "at": "2026-12-19T16:30:04.931655-03:00",
-   "title": "Carregador GaN ESSAGER 65W PD3.0 PPS QC4.0 Totalmente Compatível com iPhone 17 1",
-   "score": 33.8505
-  },
-  {
    "key": "shopee:https://s.shopee.com.br/80F6hvfXi0",
    "niche": "casa",
    "at": "2026-12-19T17:00:15.643669-03:00",
@@ -2605,5 +2584,5 @@
    "score": 47.7819
   }
  ],
- "last_slot": "2026-12-26 16:00"
+ "last_slot": "2026-12-26 16:30"
 }
