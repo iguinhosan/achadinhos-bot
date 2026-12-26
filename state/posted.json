@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/7fcGJOenA6",
-   "niche": "casa",
-   "at": "2026-12-19T15:30:15.374163-03:00",
-   "title": "Jogo de Panelas Legacy Antiaderente Revestimento Cerâmico 5 Peças Tampa de Vidro",
-   "score": 74.6412
-  },
-  {
-   "key": "aliexpress:1005010734488459",
-   "niche": "gadgets",
-   "at": "2026-12-19T15:30:15.374163-03:00",
-   "title": "Power Bank 5000mAh E 10000mAh Com Adaptador E Carregador Portátil V8 Para Todos ",
-   "score": 35.7128
-  },
-  {
-   "key": "aliexpress:1005006070707746",
-   "niche": "tech_auto",
-   "at": "2026-12-19T15:30:15.374163-03:00",
-   "title": "Essager 7a 100w usb tipo c cabo para huawei honor 88w pd carregador de carregame",
-   "score": 34.1816
-  },
-  {
    "key": "mercadolivre:https://meli.la/2EJn28z",
    "niche": "casa",
    "at": "2026-12-19T16:00:04.672865-03:00",
@@ -2605,5 +2584,5 @@
    "score": 48.1805
   }
  ],
- "last_slot": "2026-12-26 15:00"
+ "last_slot": "2026-12-26 15:30"
 }
