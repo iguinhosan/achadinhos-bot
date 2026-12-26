@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/8fUnVBBO4b",
-   "niche": "casa",
-   "at": "2026-12-19T18:30:22.464562-03:00",
-   "title": "Porta Temperos Profissional Giratório 360° 9 Potes Vidro Tampa Dosadora Condimen",
-   "score": 67.8407
-  },
-  {
-   "key": "aliexpress:1005009942973523",
-   "niche": "gadgets",
-   "at": "2026-12-19T18:30:22.464562-03:00",
-   "title": "Carregador Portátil 20000mah，Power Bank Portátil，Pilhas Recarregáveis，Powerbank ",
-   "score": 31.6942
-  },
-  {
-   "key": "aliexpress:1005009091433197",
-   "niche": "tech_auto",
-   "at": "2026-12-19T18:30:22.464562-03:00",
-   "title": "Tripé Para Câmera/Celular/Ring Light com suporte 1.1m prata/preto 3110 Ajustável",
-   "score": 24.5425
-  },
-  {
    "key": "mercadolivre:https://meli.la/2xDTmYs",
    "niche": "casa",
    "at": "2026-12-19T19:00:20.306071-03:00",
@@ -2605,5 +2584,5 @@
    "score": 23.8275
   }
  ],
- "last_slot": "2026-12-26 18:00"
+ "last_slot": "2026-12-26 18:30"
 }
