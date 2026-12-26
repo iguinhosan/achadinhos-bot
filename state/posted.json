@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/9pgktJ2wt9",
-   "niche": "casa",
-   "at": "2026-12-19T17:30:20.648931-03:00",
-   "title": "Kit Potes Para Tempero Vidro 250ml Hermético Tampa de Bambu Transparente",
-   "score": 68.5853
-  },
-  {
-   "key": "aliexpress:1005007439134451",
-   "niche": "gadgets",
-   "at": "2026-12-19T17:30:20.648931-03:00",
-   "title": "Adaptador USB Bluetooth 5.3 Essager, Receptor Transmissor de Áudio Auxiliar para",
-   "score": 26.9509
-  },
-  {
-   "key": "aliexpress:1005008383592760",
-   "niche": "tech_auto",
-   "at": "2026-12-19T17:30:20.648931-03:00",
-   "title": "Tripé de pressão de ar de 290cm, rolamento de 10kg para câmera, suporte de luz d",
-   "score": 24.585
-  },
-  {
    "key": "shopee:https://s.shopee.com.br/30qQkkXqNO",
    "niche": "casa",
    "at": "2026-12-19T18:00:21.140366-03:00",
@@ -2605,5 +2584,5 @@
    "score": 25.9364
   }
  ],
- "last_slot": "2026-12-26 17:00"
+ "last_slot": "2026-12-26 17:30"
 }
