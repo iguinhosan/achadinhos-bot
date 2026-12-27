@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/6fjj7SgD82",
-   "niche": "casa",
-   "at": "2026-12-19T22:00:29.026844-03:00",
-   "title": "3pcs Suporte Organizador De Fios E Cabos Para Aparelhos De Cozinha/Organizador/E",
-   "score": 39.0056
-  },
-  {
-   "key": "magalu:https://www.magazinevoce.com.br/magazineachadinhoseureka/prancha-chapinha-alisadora-de-cabelo-taiff-ceramica-classica-180oc-bivolt/p/bb9f2g553k/pf/chpr/",
-   "niche": "beleza",
-   "at": "2026-12-19T22:00:29.026844-03:00",
-   "title": "Prancha Chapinha Alisadora de Cabelo Taiff Cerâmica Clássica 180ºC Bivolt",
-   "score": 22.3897
-  },
-  {
-   "key": "aliexpress:1005005815372893",
-   "niche": "infantil",
-   "at": "2026-12-19T22:00:29.026844-03:00",
-   "title": "Clipes de chupeta de silicone, suporte de chupeta de design de uma peça sem BPA ",
-   "score": 33.3686
-  },
-  {
    "key": "aliexpress:1005004855828713",
    "niche": "casa",
    "at": "2026-12-19T22:30:14.493345-03:00",
@@ -2603,6 +2582,27 @@
    "at": "2026-12-26T21:30:06.089985-03:00",
    "title": "Conjunto de tambor rolante de madeira montessori-brinquedos educativos coloridos",
    "score": 18.2671
+  },
+  {
+   "key": "shopee:https://s.shopee.com.br/8AYWuH4ZFy",
+   "niche": "casa",
+   "at": "2026-12-26T22:00:25.914670-03:00",
+   "title": "Kit Colmeia Organizadora de gavetas/Guarda Roupa P, M, G e GG - Maison Plus",
+   "score": 65.1987
+  },
+  {
+   "key": "magalu:https://www.magazinevoce.com.br/magazineachadinhoseureka/secador-de-cabelo-taiff-style-preto-2000w-2-velocidades/p/108512000/pf/pscp/",
+   "niche": "beleza",
+   "at": "2026-12-26T22:00:25.914670-03:00",
+   "title": "Secador de Cabelo Taiff Style Preto 2000W - 2 Velocidades",
+   "score": 24.1953
+  },
+  {
+   "key": "aliexpress:1005010754575446",
+   "niche": "gadgets",
+   "at": "2026-12-26T22:00:25.914670-03:00",
+   "title": "Caixa de Som Bluetooth com Microfone e Luz LED, Versão Prática para Entretenimen",
+   "score": 24.7777
   }
  ],
  "last_slot": "2026-12-26 22:00"
