@@ -234,3 +234,17 @@ class LoopTests(unittest.TestCase):
         self.assertIsNone(due_slot(t(10, 27), ""))  # atrasado demais: espera a próxima
         self.assertEqual(due_slot(t(10, 31), "2026-12-18 10:00"), "2026-12-18 10:30")
         self.assertIsNone(due_slot(t(3, 0), ""))  # madrugada
+
+    def test_in_hours(self):
+        from bot.loop import in_hours
+        t = lambda h, m: datetime(2026, 12, 18, h, m, tzinfo=BRT)
+        self.assertFalse(in_hours(t(3, 0)))
+        self.assertFalse(in_hours(t(7, 59)))
+        self.assertTrue(in_hours(t(8, 0)))
+        self.assertTrue(in_hours(t(22, 50)))
+        self.assertFalse(in_hours(t(23, 10)))
+
+    def test_aliexpress_search_off(self):
+        # Igor (16/12): nada de busca automática no AliExpress, só planilha.
+        from bot import config
+        self.assertFalse(config.USE_ALIEXPRESS_SEARCH)

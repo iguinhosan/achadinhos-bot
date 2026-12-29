@@ -17,6 +17,9 @@ ACTIVE_NICHES = ["casa", "beleza", "tech_auto", "gadgets", "infantil"]
 # Produto com qualquer destas palavras no título nunca é postado (vale para todas as fontes).
 BLOCKED_WORDS = ["halloween", "fantasia", "cosplay", "traje", "costume", "carnaval", "vestido"]
 
+# Busca automática no AliExpress desligada (Igor, 16/12: produtos ruins). Só posta da planilha.
+USE_ALIEXPRESS_SEARCH = False
+
 # Rodada fora desses horários (teste manual): usa isto.
 DEFAULT_ROUND = ["casa"]
 

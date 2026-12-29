@@ -1,8 +1,9 @@
 """Robô ligado: fica rodando e posta em cada horário do ROUND_PLAN.
 
-O agendamento do GitHub pula e atrasa rodadas, então em vez de uma execução por rodada,
-cada execução fica viva até ~5h40 (o limite de um job é 6h) e posta sozinha nos horários.
-Execuções novas esperam na fila (concurrency) e assumem quando a anterior termina.
+O agendamento do GitHub pula e atrasa rodadas (21/12 não religou de manhã), então cada
+execução fica viva até ~5h40 (o limite de um job é 6h), posta sozinha nos horários e, ao
+terminar, o workflow religa o robô (passo "Religar o robô"). Assim ele fica ligado direto,
+inclusive de madrugada (só espera), e o agendamento vira só reserva.
 O último horário postado fica em state/posted.json ("last_slot") para não repetir rodada.
 """
 import subprocess
@@ -54,6 +55,11 @@ def last_round_today(now: datetime) -> datetime:
     return now.replace(hour=h, minute=m, second=0, microsecond=0) + timedelta(minutes=LATE_AFTER_MIN)
 
 
+def in_hours(now: datetime) -> bool:
+    first = min(int(k[:2]) for k in config.ROUND_PLAN)
+    return first <= now.hour and now <= last_round_today(now)
+
+
 def main(dry_run: bool = False) -> int:
     started = datetime.now(BRT)
     while True:
@@ -61,9 +67,9 @@ def main(dry_run: bool = False) -> int:
         if now - started > MAX_RUNTIME:
             print("Tempo máximo do job: encerrando (a próxima execução assume).")
             return 0
-        if now > last_round_today(now) or now.hour < min(int(k[:2]) for k in config.ROUND_PLAN) - 1:
-            print("Fora do horário de envios: encerrando.")
-            return 0
+        if not in_hours(now):
+            time.sleep(60)  # madrugada: só espera o primeiro horário
+            continue
         sync_down()
         state = load_state()
         slot = due_slot(now, state.get("last_slot", ""))
