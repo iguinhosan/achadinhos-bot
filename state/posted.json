@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "mercadolivre:https://meli.la/2PGtj5Z",
-   "niche": "casa",
-   "at": "2026-12-22T21:00:28.072956-03:00",
-   "title": "Umidificador ultrassônico G-TECH Allergy Free Dual - Bivolt",
-   "score": 149.1016
-  },
-  {
-   "key": "shopee:https://s.shopee.com.br/8fUuKkFmgj",
-   "niche": "beleza",
-   "at": "2026-12-22T21:00:28.072956-03:00",
-   "title": "Hidratante Creme Facial Pele De Porcelana Kokeshi 30g Milagre do Arroz",
-   "score": 125.2981
-  },
-  {
-   "key": "mercadolivre:https://meli.la/1fvEK6o",
-   "niche": "infantil",
-   "at": "2026-12-22T21:00:28.072956-03:00",
-   "title": "Bola Brinquedo Bebê Chocalho Sensorial Mordedor Massageador",
-   "score": 81.0009
-  },
-  {
    "key": "mercadolivre:https://meli.la/2LutgdD",
    "niche": "casa",
    "at": "2026-12-22T21:30:06.021017-03:00",
@@ -2500,5 +2479,5 @@
    "score": 19.9668
   }
  ],
- "last_slot": "2026-12-29 20:30"
+ "last_slot": "2026-12-29 21:00"
 }
