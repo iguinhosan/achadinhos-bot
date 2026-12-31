@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/7pvnLAt1U5",
-   "niche": "casa",
-   "at": "2026-12-24T16:30:23.287359-03:00",
-   "title": "Luva Térmica Para Churrasco Suporta 350° Forno Churrasco",
-   "score": 31.7765
-  },
-  {
-   "key": "shopee:https://s.shopee.com.br/4LLfkGvzCV",
-   "niche": "infantil",
-   "at": "2026-12-24T16:30:23.287359-03:00",
-   "title": "Kit Shampoo e Condicionador Hidra Kids Cachinhos 300ml",
-   "score": 80.7874
-  },
-  {
-   "key": "aliexpress:1005009391724113",
-   "niche": "gadgets",
-   "at": "2026-12-24T16:30:23.287359-03:00",
-   "title": "25cm/50cm cabo curto usb tipo c para tipo c cabo de carregamento rápido para iph",
-   "score": 25.0034
-  },
-  {
    "key": "mercadolivre:https://meli.la/16jo7rH",
    "niche": "casa",
    "at": "2026-12-24T17:00:06.137989-03:00",
@@ -2267,6 +2246,27 @@
    "at": "2026-12-31T16:00:14.054720-03:00",
    "title": "Kit Creator 31134 Ônibus Espacial 144 Peças Lego",
    "score": 48.0005
+  },
+  {
+   "key": "shopee:https://s.shopee.com.br/30qXaFLmHR",
+   "niche": "casa",
+   "at": "2026-12-31T16:30:11.540850-03:00",
+   "title": "Escova de Louça/Panela De Aço com Dispenser Recipiente para Detergente Fogão Coz",
+   "score": 72.1316
+  },
+  {
+   "key": "aliexpress:1005005057855324",
+   "niche": "gadgets",
+   "at": "2026-12-31T16:30:11.540850-03:00",
+   "title": "Adaptador Bluetooth Fanxoo 30 Pinos 5.3, Receptor Mini Bluetooth para Bose Sound",
+   "score": 42.6347
+  },
+  {
+   "key": "magalu:https://www.magazinevoce.com.br/magazineachadinhoseureka/fone-de-ouvido-sem-fio-bluetooth-samsung-buds-core-com-microfone-cancelamento-de-ruido-preto/p/jkg85kbd00/ea/eafn/",
+   "niche": "tech_auto",
+   "at": "2026-12-31T16:30:11.540850-03:00",
+   "title": "Fone de Ouvido Sem Fio Bluetooth Samsung Buds Core Com Microfone Cancelamento de",
+   "score": 19.6112
   }
  ],
  "last_slot": "2026-12-31 16:30"
