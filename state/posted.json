@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/9KkR6R8lGB",
-   "niche": "casa",
-   "at": "2026-12-25T16:00:22.943802-03:00",
-   "title": "KIT Forma De Silicone Para Air Fryer Forno Microondas Fritadeira Assadeira – Reu",
-   "score": 75.1648
-  },
-  {
-   "key": "shopee:https://s.shopee.com.br/907VAEiKUj",
-   "niche": "beleza",
-   "at": "2026-12-25T16:00:22.943802-03:00",
-   "title": "Medicube PDRN Pink Peptide Serum 30ml",
-   "score": 93.1635
-  },
-  {
-   "key": "mercadolivre:https://meli.la/1dPSipk",
-   "niche": "infantil",
-   "at": "2026-12-25T16:00:22.943802-03:00",
-   "title": "Mesinha Didática Educativa com Atividades Infantil",
-   "score": 62.884
-  },
-  {
    "key": "shopee:https://s.shopee.com.br/40iukcBWie",
    "niche": "casa",
    "at": "2026-12-25T16:30:21.153103-03:00",
@@ -2227,5 +2206,5 @@
    "score": 78.8814
   }
  ],
- "last_slot": "2027-01-01 15:30"
+ "last_slot": "2027-01-01 16:00"
 }
