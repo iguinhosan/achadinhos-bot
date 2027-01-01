@@ -1,27 +1,6 @@
 {
  "posted": [
   {
-   "key": "shopee:https://s.shopee.com.br/40iukcBWie",
-   "niche": "casa",
-   "at": "2026-12-25T16:30:21.153103-03:00",
-   "title": "Kit 16/25 Organizador Acrílico Gaveta Geladeira Porta Maquiagem Multiuso Tranpar",
-   "score": 72.7925
-  },
-  {
-   "key": "shopee:https://s.shopee.com.br/1qeKd7dbwK",
-   "niche": "gadgets",
-   "at": "2026-12-25T16:30:21.153103-03:00",
-   "title": "Relógio Smartwatch T800 Ultra Série 8 Esportivo à Prova d'Água",
-   "score": 71.3069
-  },
-  {
-   "key": "shopee:https://s.shopee.com.br/1BOdyPvePr",
-   "niche": "tech_auto",
-   "at": "2026-12-25T16:30:21.153103-03:00",
-   "title": "Kit Carregador 67W Turbo + Cabo Tipo-C Carga Rápida Universal Xiaomi Redmi Note ",
-   "score": 68.2914
-  },
-  {
    "key": "mercadolivre:https://meli.la/2n7mzc5",
    "niche": "casa",
    "at": "2026-12-25T17:00:06.755783-03:00",
@@ -2227,5 +2206,5 @@
    "score": 109.3618
   }
  ],
- "last_slot": "2027-01-01 16:00"
+ "last_slot": "2027-01-01 16:30"
 }
